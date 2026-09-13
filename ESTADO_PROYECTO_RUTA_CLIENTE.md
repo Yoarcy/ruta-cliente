@@ -828,3 +828,33 @@ Pendiente inmediato recomendado:
 2. Crear tabla `licencias`.
 3. Agregar pantalla pequeña de estado de licencia.
 4. Luego continuar integración Jamazon con importador Excel o puente entre apps.
+
+## 24. Copia de trabajo de Jamazon Call - no tocar original - 2026-09-13
+
+Yoa ordenó explícitamente no modificar el proyecto original de Fidel.
+
+Original intocable:
+
+```text
+C:\Users\Administrador\Documents\mawa\android\jamazonCall
+```
+
+Copia/laboratorio creada para estudiar, adaptar y unir con Ruta Cliente:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab
+```
+
+Reglas:
+
+- No modificar el proyecto original de Fidel salvo autorización explícita.
+- Trabajar primero en la copia/lab.
+- Usar Git dentro del lab para todo cambio.
+- Mantener Ruta Cliente y Jamazon Call separados hasta definir integración segura.
+- Objetivo del lab: analizar código, flujo de datos, SQLite/Excel, y preparar puente o integración con Supabase/Ruta Cliente.
+
+Git lab:
+
+```text
+71128a5 Copy Jamazon Call for Ruta Cliente integration lab
+```
