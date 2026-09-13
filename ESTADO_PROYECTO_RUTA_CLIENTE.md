@@ -960,3 +960,46 @@ Idea de enlace futuro:
 - nombre + dirección como respaldo,
 - factura/orden como identificador operativo,
 - coordenadas capturadas en Ruta Mensaje reutilizables desde Jamazon Call.
+
+## 28. Jamazon Call con estilo Ruta Mensaje - 2026-09-13
+
+Yoa cambió el enfoque: en vez de crear MessPro como hub inicial, se hará una primera integración de la idea Ruta Mensaje dentro de Jamazon Call.
+
+Regla respetada:
+
+- No se tocó el original de Fidel.
+- Se trabajó solo en la copia lab:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab
+```
+
+Resultado:
+
+- Título visual: `MessPro · Jamazon Call`.
+- Fondo oscuro premium.
+- Botones con degradado azul/violeta/rosa.
+- Tarjetas oscuras para datos del cliente.
+- Inputs oscuros con borde cyan.
+- Tipografía sans moderna Android.
+- Lógica interna de Jamazon Call se mantiene.
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab\dist-apk\messpro-jamazoncall-style-debug.apk
+```
+
+SHA256:
+
+```text
+ea801f105b4165de475bfcd62f1cfa9d99cbf1fea4a76396900fa814d890eef5
+```
+
+Commit lab:
+
+```text
+b13bd34 Restyle Jamazon Call with Ruta Mensaje look
+```
+
+Este APK es punto de partida visual. Próximo paso: probarlo en móvil y, si Yoa aprueba la base visual, agregar GPS/ubicación/nube paso a paso.
