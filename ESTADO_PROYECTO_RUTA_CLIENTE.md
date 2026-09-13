@@ -595,3 +595,39 @@ Orden acordado:
      - relación entre órdenes, cliente, llamada, GPS y ruta.
 
 Decisión actual: seguir ahora con la ruta práctica y profesional: primero estabilizar Supabase, luego preparar APK Android sin pagar Play Store.
+
+## 20. Corrección GPS Android - v14-gps-permission - 2026-09-13
+
+Yoa instaló el APK en el móvil y reportó que la app se ve muy profesional/comerciable, pero al tocar **Capturar ubicación actual** solo mostraba un aviso de permiso sin llevarlo a dónde activarlo.
+
+Corrección realizada:
+
+- Se agregaron permisos nativos Android en `AndroidManifest.xml`:
+  - `ACCESS_FINE_LOCATION`
+  - `ACCESS_COARSE_LOCATION`
+- Se agregó puente nativo en `MainActivity.java` para abrir directamente:
+  - ajustes de la app (`Ruta Cliente > Permisos > Ubicación`),
+  - ajustes generales de ubicación/GPS.
+- Se actualizó el diálogo de la app para mostrar botón de acción:
+  - **Abrir ajustes** cuando Android niega permiso de ubicación,
+  - **Abrir ubicación** cuando el GPS del teléfono parece apagado/no disponible.
+- Se cambió cache/versionado a `v14-gps-permission`.
+- Se recompiló APK debug nuevo:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-debug-v14-gps-permission.apk
+```
+
+SHA256:
+
+```text
+ef7076ad1b0f717c555ba9390c081c8784a60eef5590597fe1ae33f156f6e918
+```
+
+Commit Git:
+
+```text
+6e50a05 Improve Android location permission flow
+```
+
+Pendiente: instalar esta nueva APK en el móvil, conceder permiso de ubicación y probar captura GPS real + guardar cliente en Supabase + abrir MAPS.ME.
