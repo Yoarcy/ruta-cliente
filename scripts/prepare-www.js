@@ -8,8 +8,6 @@ const files = [
   'styles.css',
   'app.js',
   'manifest.webmanifest',
-  'sw.js',
-  'README.md',
 ];
 
 fs.rmSync(out, { recursive: true, force: true });

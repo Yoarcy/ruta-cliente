@@ -31,7 +31,6 @@ $('topMenuClose')?.addEventListener('click', () => $('topMenuDialog').close());
 refreshStats();
 renderResults();
 loadCloudClients();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 function showScreen(id) {
   screens.forEach((screen) => screen.classList.toggle('active', screen.id === id));
