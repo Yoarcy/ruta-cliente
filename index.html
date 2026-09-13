@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111827" />
   <title>Ruta Cliente</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=13-cloud" />
+  <link rel="stylesheet" href="styles.css?v=14-gps-permission" />
 </head>
 <body>
   <div class="app-shell">
@@ -117,7 +117,10 @@
     <div class="dialog-card">
       <h3 id="dialogTitle">Aviso</h3>
       <p id="dialogText"></p>
-      <button id="dialogClose" class="primary-btn">Entendido</button>
+      <div class="dialog-actions">
+        <button id="dialogAction" class="ghost" type="button" hidden></button>
+        <button id="dialogClose" class="primary-btn" type="button">Entendido</button>
+      </div>
     </div>
   </dialog>
 
@@ -136,6 +139,6 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=13-cloud"></script>
+  <script src="app.js?v=14-gps-permission"></script>
 </body>
 </html>

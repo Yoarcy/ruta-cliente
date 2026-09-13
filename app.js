@@ -19,6 +19,12 @@ document.addEventListener('click', (event) => {
   openMapsMe(btn.dataset.clientId);
 });
 $('dialogClose').addEventListener('click', () => $('messageDialog').close());
+$('dialogAction')?.addEventListener('click', () => {
+  const action = $('dialogAction').dataset.action;
+  $('messageDialog').close();
+  if (action === 'app-settings') openAppSettings();
+  if (action === 'location-settings') openLocationSettings();
+});
 $('topMenuBtn')?.addEventListener('click', () => $('topMenuDialog').showModal());
 $('topMenuClose')?.addEventListener('click', () => $('topMenuDialog').close());
 
@@ -51,26 +57,64 @@ function refreshStats(statusText) {
 function normalize(text) {
   return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
-function showMessage(title, text) {
+function showMessage(title, text, action) {
   $('dialogTitle').textContent = title;
   $('dialogText').textContent = text;
+  const actionBtn = $('dialogAction');
+  if (actionBtn) {
+    if (action) {
+      actionBtn.textContent = action.label;
+      actionBtn.dataset.action = action.id;
+      actionBtn.hidden = false;
+    } else {
+      actionBtn.textContent = '';
+      actionBtn.dataset.action = '';
+      actionBtn.hidden = true;
+    }
+  }
   $('messageDialog').showModal();
 }
 function captureGps() {
-  if (!navigator.geolocation) return showMessage('GPS no disponible', 'Este navegador no permite capturar ubicación GPS.');
+  if (!navigator.geolocation) return showMessage('GPS no disponible', 'Este equipo no permite capturar ubicación GPS.', { id: 'location-settings', label: 'Abrir ubicación' });
   $('gpsStatus').textContent = 'Buscando ubicación actual...';
+  $('gpsBtn').disabled = true;
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       $('latitude').value = pos.coords.latitude.toFixed(7);
       $('longitude').value = pos.coords.longitude.toFixed(7);
       $('gpsStatus').textContent = `Ubicación capturada. Precisión aproximada: ${Math.round(pos.coords.accuracy)} m.`;
+      $('gpsBtn').disabled = false;
     },
-    () => {
+    (error) => {
+      $('gpsBtn').disabled = false;
       $('gpsStatus').textContent = 'No se pudo capturar el GPS. Revisa permisos o escribe las coordenadas manualmente.';
-      showMessage('Permiso de ubicación', 'Activa el permiso de ubicación para esta app y vuelve a intentar.');
+      const denied = error && error.code === 1;
+      showMessage(
+        denied ? 'Permiso de ubicación' : 'GPS no disponible',
+        denied
+          ? 'Activa la ubicación para Ruta Cliente. Toca “Abrir ajustes”, entra en Permisos > Ubicación y marca “Permitir solo mientras se usa la app”.'
+          : 'Activa el GPS del teléfono y vuelve a intentar. Si estás dentro de una casa, acércate a una ventana.',
+        { id: denied ? 'app-settings' : 'location-settings', label: denied ? 'Abrir ajustes' : 'Abrir ubicación' }
+      );
     },
-    { enableHighAccuracy: true, timeout: 16000, maximumAge: 0 }
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
   );
+}
+function openAppSettings() {
+  try {
+    if (window.RutaClienteAndroid?.openAppSettings) return window.RutaClienteAndroid.openAppSettings();
+    window.location.href = 'intent:#Intent;action=android.settings.APPLICATION_DETAILS_SETTINGS;data=package:com.drex.rutacliente;end';
+  } catch (error) {
+    showMessage('Ajustes de la app', 'Abre Ajustes de Android > Apps > Ruta Cliente > Permisos > Ubicación y marca permitir.');
+  }
+}
+function openLocationSettings() {
+  try {
+    if (window.RutaClienteAndroid?.openLocationSettings) return window.RutaClienteAndroid.openLocationSettings();
+    window.location.href = 'intent:#Intent;action=android.settings.LOCATION_SOURCE_SETTINGS;end';
+  } catch (error) {
+    showMessage('Ubicación del teléfono', 'Activa la ubicación/GPS desde los ajustes rápidos del teléfono y vuelve a intentar.');
+  }
 }
 async function saveClient(event) {
   event.preventDefault();
