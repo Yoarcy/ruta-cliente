@@ -4,7 +4,7 @@ cd /d "%~dp0"
 echo Iniciando Ruta Cliente...
 echo Carpeta: %cd%
 echo.
-start "" "http://localhost:4173/index.html?v=2"
+start "" "http://localhost:4173/index.html?v=13-cloud"
 where py >nul 2>nul
 if %errorlevel%==0 (
   py -m http.server 4173
