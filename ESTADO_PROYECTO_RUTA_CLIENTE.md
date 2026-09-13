@@ -729,3 +729,102 @@ Corrección inmediata realizada en Ruta Cliente:
 - Esto evita renderizar/cargar una lista grande cuando la base crezca.
 
 Versión lógica: `v15-smart-search`.
+
+## 23. Ubicación real de Jamazon Call + sistema de cobro/licencia - 2026-09-13
+
+Yoa reclamó correctamente que DREX debía saber dónde estaba la app de Fidel porque fue construida por un subagente/programador previo.
+
+Ubicación encontrada:
+
+```text
+C:\Users\Administrador\Documents\mawa\android\jamazonCall
+```
+
+APK existente:
+
+```text
+C:\Users\Administrador\Documents\mawa\android\jamazonCall\jamazonCall-debug.apk
+```
+
+Estructura técnica encontrada:
+
+- App Android nativa Java.
+- Paquete: `com.mawa.jamazoncall`.
+- Archivo principal:
+
+```text
+C:\Users\Administrador\Documents\mawa\android\jamazonCall\app\src\main\java\com\mawa\jamazoncall\MainActivity.java
+```
+
+- Usa SQLite local (`SQLiteOpenHelper`).
+- Importa Excel (`Importar Excel`).
+- Tabla local `clientes` con columnas útiles:
+  - `id_excel`,
+  - `numero`,
+  - `municipio`,
+  - `direccion`,
+  - `telefono`,
+  - `nombre`,
+  - `peso`,
+  - `fecha`,
+  - `descripcion`.
+- Tiene búsqueda por teléfono y por número/ID.
+- Tiene funciones para llamar y enviar mensajes.
+- Lee datos desde Excel Jamazon, no desde Supabase.
+
+Conclusión de integración:
+
+- Ruta Cliente puede integrarse con Jamazon Call por dos caminos:
+  1. **Importador Excel común**: Ruta Cliente lee el mismo Excel/tabla y sube a Supabase solo los datos necesarios + GPS. Es el camino más rápido.
+  2. **Unificación Android/local**: modificar Jamazon Call para exportar/compartir cliente seleccionado con Ruta Cliente o guardar directamente coordenadas. Es más profundo.
+  3. **Base común Supabase**: migrar Jamazon Call poco a poco para que también use Supabase, y Ruta Cliente comparta tabla `clientes/ordenes`. Es el camino profesional final.
+
+Sistema de negocio/licencia acordado desde ahora:
+
+Yoa quiere entregar la app gratis al equipo al inicio para que la usen y validen valor, pero necesita que técnicamente exista forma de activar cobro después sin perder control.
+
+Enfoque recomendado y ético/comercial:
+
+- No hacer trampa ni bloqueo oculto.
+- Manejarlo como **prueba gratis / licencia de equipo**.
+- Desde la primera versión distribuida debe existir control de activación.
+- Permitir prueba gratis por tiempo o por período de campaña.
+- Mostrar estado claro: `Prueba gratis`, `Activa`, `Vencida`.
+- Cuando venza, bloquear funciones clave, no borrar datos.
+- Permitir que paguen y se reactive desde Supabase.
+
+Diseño técnico propuesto:
+
+Tabla Supabase futura `licencias`:
+
+- `id`
+- `device_id`
+- `usuario_nombre`
+- `telefono`
+- `equipo`
+- `estado` (`trial`, `activa`, `vencida`, `bloqueada`)
+- `trial_inicio`
+- `trial_fin`
+- `pagado_hasta`
+- `ultimo_check`
+- `notas`
+
+Flujo:
+
+1. Al instalar, la app genera un `device_id` local.
+2. La app consulta Supabase por licencia.
+3. Si no existe, crea licencia `trial` con fecha de vencimiento.
+4. Mientras esté en trial/activa, funciona.
+5. Si vence, muestra pantalla de pago/contacto y bloquea funciones comerciales:
+   - guardar cliente,
+   - capturar GPS,
+   - búsqueda avanzada.
+6. Mantener lectura/exportación básica por respeto a los datos del usuario.
+7. Yoa puede activar/desactivar manualmente desde un panel admin o desde Supabase.
+
+Pendiente inmediato recomendado:
+
+1. Agregar a Ruta Cliente sistema mínimo de `device_id` + consulta de licencia en Supabase.
+2. Crear tabla `licencias`.
+3. Agregar pantalla pequeña de estado de licencia.
+4. Luego continuar integración Jamazon con importador Excel o puente entre apps.
