@@ -555,3 +555,43 @@ Yoa está cansado de repetir detalles. Al retomar:
 - Si el diseño se ve mediocre, asumirlo y corregirlo.
 - Yoa valora que la app sea atractiva, no solo funcional.
 
+
+## 19. Orden profesional acordado - 2026-09-13
+
+Yoa quiere que Ruta Cliente evolucione de forma profesional, no quedarse como una página abierta en navegador.
+
+Orden acordado:
+
+1. **Estabilizar la app actual con Supabase**
+   - Confirmar guardar, buscar, modificar y borrar clientes en la nube.
+   - Mantener respaldo local solo como emergencia.
+   - Corregir errores de caché, conexión y diseño antes de empaquetar.
+
+2. **Crear app Android propia tipo APK**
+   - No hace falta pagar para empezar.
+   - No se usará Play Store al inicio.
+   - La APK se instalará manualmente en los teléfonos del equipo.
+   - Se recomienda envolver la app actual con Capacitor para no rehacer todo desde cero.
+
+3. **Publicación/instalación interna**
+   - Entregar APK instalable.
+   - Probar en el teléfono de Yoa: GPS, MAPS.ME, Supabase, edición y borrado.
+   - Luego probar en otro teléfono del equipo.
+
+4. **Seguridad antes de uso amplio**
+   - Agregar mínimo una clave de equipo o autenticación simple.
+   - No dejar escritura pública abierta si la app se comparte fuera del equipo.
+   - No subir claves secretas a GitHub.
+
+5. **Integración futura con la app de Fidel**
+   - Yoa mencionó otra app creada por Fidel con su agente, usada para llamar clientes y ver datos desde el plan de órdenes del día.
+   - Ruta Cliente debe pensarse como módulo compatible para integrarse después.
+   - Posibles vías de integración:
+     - Supabase compartido,
+     - importación/exportación Excel,
+     - API entre apps,
+     - tabla futura `ordenes_del_dia`,
+     - tabla futura `llamadas`,
+     - relación entre órdenes, cliente, llamada, GPS y ruta.
+
+Decisión actual: seguir ahora con la ruta práctica y profesional: primero estabilizar Supabase, luego preparar APK Android sin pagar Play Store.
