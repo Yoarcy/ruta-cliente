@@ -19,3 +19,16 @@ sb_*.txt
 tmp/
 *cotraseña*.txt
 *cotrasena*.txt
+
+
+# Node / Capacitor
+node_modules/
+www/
+
+# Android build outputs
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+*.apk
+*.aab
