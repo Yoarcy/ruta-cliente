@@ -1047,3 +1047,46 @@ Notas:
 - La pantalla `Usuarios guardados en nube` quedó como placeholder para siguiente fase.
 - El exportador actual guarda el cliente seleccionado con ubicación capturada usando columnas compatibles actuales de Ruta Cliente: `nombre_completo`, `identidad`, `descripcion`, `latitud`, `longitud`.
 - Pendiente mejorar GPS para pedir ubicación fresca si Android no tiene última ubicación guardada.
+
+## 30. Corrección visual botones acción MessPro/Jamazon v2 - 2026-09-13
+
+Yoa rechazó la primera versión de botones:
+
+- colores no gustaron,
+- borde debía ser más fino y más iluminado,
+- interior con degradado luminoso hacia el centro,
+- botones GPS/Nube estaban encima de datos,
+- debían ir al final del bloque después de todo,
+- estaban desalineados,
+- texto debía cambiar por iconos.
+
+Corrección aplicada en lab:
+
+- Botones movidos al final real del bloque, después de datos y resumen.
+- Dos botones alineados con mismo tamaño/altura.
+- Texto reemplazado por iconos:
+  - `⌖` para ubicación/MAPS.ME,
+  - `☁` para nube.
+- Fondo de botones refinado con:
+  - borde fino luminoso,
+  - glow azul/violeta/rosa,
+  - interior oscuro con degradado,
+  - brillo central hacia adentro.
+
+APK:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab\dist-apk\messpro-jamazoncall-map-cloud-v2-debug.apk
+```
+
+SHA256:
+
+```text
+502927cbfef022a8f218d4e5880bd052350dc36c5dd9664aec4edf28748ff5b5
+```
+
+Commit lab:
+
+```text
+9a70965 Refine action buttons placement and glow
+```
