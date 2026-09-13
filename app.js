@@ -5,13 +5,14 @@ const SUPABASE_TABLE = 'clientes';
 const $ = (id) => document.getElementById(id);
 let clients = loadClients();
 let cloudReady = Boolean(SUPABASE_URL && SUPABASE_KEY);
+let searchTimer = null;
 
 const screens = document.querySelectorAll('.screen');
 document.querySelectorAll('[data-go]').forEach((btn) => btn.addEventListener('click', () => showScreen(btn.dataset.go)));
 $('gpsBtn').addEventListener('click', captureGps);
 $('clientForm').addEventListener('submit', saveClient);
 $('clearFormBtn').addEventListener('click', clearForm);
-$('searchInput').addEventListener('input', renderResults);
+$('searchInput').addEventListener('input', scheduleSearch);
 document.addEventListener('click', (event) => {
   const btn = event.target.closest('.mapsme-btn');
   if (!btn) return;
@@ -30,7 +31,7 @@ $('topMenuClose')?.addEventListener('click', () => $('topMenuDialog').close());
 
 refreshStats();
 renderResults();
-loadCloudClients();
+loadCloudSummary();
 
 function showScreen(id) {
   screens.forEach((screen) => screen.classList.toggle('active', screen.id === id));
@@ -41,10 +42,10 @@ function loadClients() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
   catch { return []; }
 }
-function persist() {
+function persist(options = {}) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
-  refreshStats();
-  renderResults();
+  refreshStats(options.statusText);
+  if (!options.skipRender) renderResults();
 }
 function refreshStats(statusText) {
   $('totalClients').textContent = clients.length;
@@ -170,17 +171,35 @@ async function deleteClient(id) {
   persist();
   await deleteCloudClient(id);
 }
-function renderResults() {
+function scheduleSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(searchClients, 230);
+}
+async function searchClients() {
   const query = normalize($('searchInput').value);
-  const list = query
-    ? clients.filter((client) => normalize(client.fullName).includes(query))
-    : clients.slice(0, 12);
-  const results = $('results');
-  if (!clients.length) {
-    results.innerHTML = emptyState('Todavía no existe ningún cliente guardado.');
+  if (!query) {
+    clients = loadClients();
+    renderResults();
     return;
   }
-  if (query && !list.length) {
+  if (cloudReady) {
+    $('results').innerHTML = emptyState('Buscando coincidencias en la nube...');
+    const cloudResults = await searchCloudClients(query);
+    if (cloudResults) clients = cloudResults;
+  }
+  renderResults();
+}
+function renderResults() {
+  const query = normalize($('searchInput').value);
+  const results = $('results');
+  if (!query) {
+    results.innerHTML = emptyState('Escribe parte del nombre para buscar clientes. No se cargará la lista completa.');
+    return;
+  }
+  const list = clients
+    .filter((client) => normalize(client.fullName).includes(query))
+    .slice(0, 20);
+  if (!list.length) {
     results.innerHTML = emptyState('Ese cliente no existe aún en la base de datos.');
     return;
   }
@@ -272,22 +291,40 @@ function fromDbClient(row) {
     updatedAt: row.actualizado_en || row.creado_en || new Date().toISOString(),
   };
 }
-async function loadCloudClients() {
+async function loadCloudSummary() {
   if (!cloudReady) {
     refreshStats('Local');
     return;
   }
-  refreshStats('Conectando...');
+  refreshStats('Nube');
   try {
-    const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&order=actualizado_en.desc`;
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=id`, {
+      method: 'HEAD',
+      headers: supabaseHeaders({ Prefer: 'count=exact' }),
+    });
+    const total = response.headers.get('content-range')?.split('/')?.[1];
+    if (total && total !== '*') {
+      $('totalClients').textContent = total;
+      if ($('menuTotalClients')) $('menuTotalClients').textContent = total;
+    }
+  } catch (error) {
+    console.error('Error leyendo resumen Supabase:', error);
+    refreshStats('Local');
+  }
+}
+async function searchCloudClients(query) {
+  if (!cloudReady) return null;
+  try {
+    const safeQuery = encodeURIComponent(`*${query.replace(/[,*()]/g, ' ')}*`);
+    const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&nombre_completo=ilike.${safeQuery}&order=actualizado_en.desc&limit=20`;
     const response = await fetch(url, { headers: supabaseHeaders() });
     if (!response.ok) throw new Error(await response.text());
-    clients = (await response.json()).map(fromDbClient);
-    persist();
     refreshStats('Nube');
+    return (await response.json()).map(fromDbClient);
   } catch (error) {
-    console.error('Error cargando Supabase:', error);
+    console.error('Error buscando en Supabase:', error);
     refreshStats('Local');
+    return null;
   }
 }
 async function saveCloudClient(client, exists) {

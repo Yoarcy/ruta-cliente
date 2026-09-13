@@ -676,3 +676,56 @@ Build optimized release APK
 ```
 
 Nota: sigue siendo release de prueba interna firmada con llave debug. Para distribución seria/comercial más adelante crear firma propia release y subir esa llave a resguardo.
+
+
+## 22. Integración futura Jamazon Call + búsqueda inteligente - 2026-09-13
+
+Yoa explicó que la app de Fidel se llama **Jamazon Call** y trabaja con una tabla diaria/de órdenes donde ya aparecen datos útiles del cliente. La idea correcta no es duplicar trabajo: Ruta Cliente debe aprovechar esos datos y agregar solamente lo que falta para ruta real: ubicación GPS y descripción/referencia de entrega.
+
+Datos detectados en tablas Jamazon locales, por ejemplo en `D:\!!turboneta\z Jamazon\0909.xlsx`:
+
+- `Factura`
+- `Ciudad`
+- `Dirección`
+- `Teléfono`
+- `Nombre del destinatario`
+- `Peso`
+
+Decisión de diseño:
+
+- El teléfono puede ser identificador más práctico que el carnet, porque a veces el comprador no pone bien el carnet del beneficiario.
+- Para integración futura, Ruta Cliente debe manejar campos como:
+  - nombre/destinatario,
+  - teléfono,
+  - dirección,
+  - factura/orden,
+  - ciudad/municipio,
+  - peso u otros datos de orden,
+  - latitud/longitud,
+  - descripción/referencia añadida por el mensajero.
+- Ruta Cliente debe convertirse en complemento de Jamazon Call: buscar cliente/orden desde esa base, capturar ubicación y guardar coordenadas en Supabase.
+
+Pendiente para integración real:
+
+1. Conseguir acceso a la app/base de Jamazon Call:
+   - link de la app,
+   - carpeta/código fuente,
+   - base de datos,
+   - exportación Excel,
+   - o explicación técnica de Fidel.
+2. Definir si la unión será por:
+   - teléfono,
+   - nombre + dirección,
+   - factura/orden,
+   - o combinación.
+3. Ampliar Supabase con columnas nuevas para teléfono/dirección/factura/ciudad.
+4. Crear importador de Excel/tabla Jamazon o conexión directa si existe API/base.
+
+Corrección inmediata realizada en Ruta Cliente:
+
+- En Buscar Cliente ya no se muestran clientes al abrir la pantalla.
+- La app espera a que Yoa empiece a escribir.
+- La búsqueda consulta por nombre y limita resultados a 20.
+- Esto evita renderizar/cargar una lista grande cuando la base crezca.
+
+Versión lógica: `v15-smart-search`.
