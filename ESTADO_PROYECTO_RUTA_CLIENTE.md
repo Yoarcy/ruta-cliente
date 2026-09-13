@@ -1003,3 +1003,47 @@ b13bd34 Restyle Jamazon Call with Ruta Mensaje look
 ```
 
 Este APK es punto de partida visual. Próximo paso: probarlo en móvil y, si Yoa aprueba la base visual, agregar GPS/ubicación/nube paso a paso.
+
+## 29. MessPro/Jamazon con pantalla principal, fondo mapa, GPS y exportar nube - 2026-09-13
+
+Yoa pidió mejorar la versión Jamazon estilizada:
+
+- botones con brillo espectacular en borde y degradado hacia adentro,
+- fondo simulando mapa/ruta,
+- dos botones al final del bloque:
+  - `Capturar ubicación actual`,
+  - `Exportar a la nube`,
+- guardar en Supabase como en Ruta Cliente,
+- este bloque debe ir después de una página principal con dos botones:
+  - entrar a este bloque,
+  - usuarios guardados en nube.
+
+Implementado en lab Jamazon, sin tocar original de Fidel:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab
+```
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab\dist-apk\messpro-jamazoncall-map-cloud-debug.apk
+```
+
+SHA256:
+
+```text
+26312f5356f9d2c464c867539d36e59c7d9512b2925a74f45854963d176d9925
+```
+
+Commit lab:
+
+```text
+7cc52ab Add MessPro home GPS and cloud export
+```
+
+Notas:
+
+- La pantalla `Usuarios guardados en nube` quedó como placeholder para siguiente fase.
+- El exportador actual guarda el cliente seleccionado con ubicación capturada usando columnas compatibles actuales de Ruta Cliente: `nombre_completo`, `identidad`, `descripcion`, `latitud`, `longitud`.
+- Pendiente mejorar GPS para pedir ubicación fresca si Android no tiene última ubicación guardada.
