@@ -894,3 +894,37 @@ Primer paso práctico recomendado:
 1. Ejecutar `sql/messpro_supabase_migration.sql` en Supabase.
 2. Adaptar Ruta Cliente/MessPro para guardar teléfono, dirección, municipio, factura, peso y fecha_plan.
 3. Luego agregar importador Excel.
+
+## 26. Ajuste de dirección MessPro: sin licencias/fecha_plan, conservar lógica de Fidel - 2026-09-13
+
+Yoa corrigió la dirección: por ahora **despreciar fecha_plan y licencias**. No se necesitan en esta etapa.
+
+Prioridad real:
+
+- No perder el trabajo útil de Fidel en Jamazon Call.
+- MessPro debe mantener la apariencia premium de Ruta Cliente.
+- La lógica de reparto de Jamazon Call debe migrarse/adaptarse.
+
+Funciones de Jamazon Call que conviene conservar:
+
+- importar Excel `.xlsx`/`.xls`,
+- reconocer encabezados variables,
+- guardar/leer clientes importados,
+- resumen total de clientes y peso,
+- clientes/peso por municipio,
+- búsqueda por orden/número, factura/ID, nombre y últimos dígitos,
+- selector cuando hay varias coincidencias,
+- teléfono como dato central,
+- botón llamar,
+- mensaje a cliente o todos los clientes,
+- descripción/referencia reutilizable por teléfono/nombre,
+- ventana flotante de llamada como fase posterior.
+
+Archivos actualizados en lab:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab\messpro-docs\FUNCIONES_JAMAZON_A_CONSERVAR.md
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab\sql\messpro_supabase_migration.sql
+```
+
+SQL actualizado: solo amplía `clientes` con teléfono/dirección/municipio/factura/numero_orden/peso/fuente. Sin `fecha_plan`, sin tabla `licencias`.
