@@ -1090,3 +1090,50 @@ Commit lab:
 ```text
 9a70965 Refine action buttons placement and glow
 ```
+
+## 31. Cierre de sesión para retomar sin olvidar - 2026-09-13 18:06
+
+Yoa pidió guardar todo para seguir más tarde incluso si cambia de sesión.
+
+Resumen rápido:
+
+- Dirección actual: integrar Ruta Mensaje dentro de Jamazon Call.
+- No tocar proyecto original de Fidel.
+- Trabajar en copia lab:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab
+```
+
+- Documento de estado completo creado:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab\messpro-docs\ESTADO_ACTUAL_MESSPRO.md
+```
+
+Última APK a probar:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab\dist-apk\messpro-jamazoncall-map-cloud-v2-debug.apk
+```
+
+SHA256:
+
+```text
+502927cbfef022a8f218d4e5880bd052350dc36c5dd9664aec4edf28748ff5b5
+```
+
+Últimos cambios:
+
+- Botones GPS/Nube al final del bloque.
+- Iconos `⌖` y `☁`.
+- Borde más fino e iluminado.
+- Degradado interno luminoso.
+- Exportación a Supabase compatible con tabla `clientes` actual.
+
+Al retomar:
+
+1. Preguntar si Yoa probó esa APK.
+2. Si no aprueba visual, seguir corrigiendo botones/fondo/iconos.
+3. Si aprueba, probar flujo real Excel → seleccionar cliente → capturar GPS → exportar nube → verificar Supabase.
+4. Luego implementar pantalla `Usuarios guardados en nube`.
