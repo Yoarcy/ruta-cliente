@@ -5,17 +5,20 @@
   "main": "app.js",
   "scripts": {
     "prepare:www": "node scripts/prepare-www.js",
-    "cap:sync": "npm run prepare:www && npx cap sync android",
-    "cap:open": "npm run cap:sync && npx cap open android"
+    "patch:android": "node scripts/patch-android-build.js",
+    "cap:sync": "npm run prepare:www && npx cap sync android && npm run patch:android",
+    "cap:open": "npm run cap:sync && npx cap open android",
+    "android:build:debug": "npm run cap:sync && cd android && gradlew.bat assembleDebug",
+    "android:build:debug:wsl": "npm run cap:sync && cd android && ./gradlew assembleDebug"
   },
   "keywords": [],
   "author": "Yoarcy / DREX",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "@capacitor/android": "^8.5.2",
-    "@capacitor/cli": "^8.5.2",
-    "@capacitor/core": "^8.5.2"
+    "@capacitor/android": "7.6.9",
+    "@capacitor/cli": "7.6.9",
+    "@capacitor/core": "7.6.9"
   },
   "private": true
 }
