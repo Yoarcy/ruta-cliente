@@ -631,3 +631,48 @@ Commit Git:
 ```
 
 Pendiente: instalar esta nueva APK en el móvil, conceder permiso de ubicación y probar captura GPS real + guardar cliente en Supabase + abrir MAPS.ME.
+
+## 21. APK optimizado/release ligero - 2026-09-13
+
+Yoa pidió reducir el peso de la app porque el APK debug pesaba demasiado.
+
+Medición inicial:
+
+- APK debug v14: ~4.0 MB.
+- La mayor parte del peso venía de `classes.dex` de Android/Capacitor, no del HTML/CSS/JS.
+
+Optimización realizada:
+
+- Se activó build `release` con:
+  - `minifyEnabled true`,
+  - `shrinkResources true`,
+  - ProGuard/R8 optimizado.
+- Se firmó la release con `signingConfigs.debug` para poder instalarla manualmente durante pruebas internas.
+- Se quitó del paquete web lo innecesario para APK (`README.md`, `sw.js`) desde `scripts/prepare-www.js`.
+- Se quitó registro de service worker en `app.js` para esta etapa.
+
+Resultado:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v14-gps-permission.apk
+```
+
+Tamaño aproximado:
+
+```text
+1005 KB (~1.0 MB)
+```
+
+SHA256:
+
+```text
+199ed1cbc06b8d2348c12e71ec02430821705a804b1f77e42e799ddfb2f30b1e
+```
+
+Commit Git:
+
+```text
+Build optimized release APK
+```
+
+Nota: sigue siendo release de prueba interna firmada con llave debug. Para distribución seria/comercial más adelante crear firma propia release y subir esa llave a resguardo.
