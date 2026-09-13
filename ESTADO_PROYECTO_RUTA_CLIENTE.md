@@ -928,3 +928,35 @@ D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab\sql\messpro_supabase_migration
 ```
 
 SQL actualizado: solo amplía `clientes` con teléfono/dirección/municipio/factura/numero_orden/peso/fuente. Sin `fecha_plan`, sin tabla `licencias`.
+
+## 27. MessPro como hub: Ruta Mensaje + Jamazon Call - 2026-09-13
+
+Yoa propuso una arquitectura más prudente: MessPro debe iniciar como una app/hub con dos botones principales:
+
+1. **Ruta Mensaje**
+   - flujo basado en Ruta Cliente,
+   - guardar clientes con GPS,
+   - descripción/referencia,
+   - abrir MAPS.ME,
+   - nube Supabase.
+
+2. **Jamazon Call**
+   - flujo basado en la app de Fidel,
+   - importar Excel,
+   - buscar orden/cliente,
+   - llamar/mensaje,
+   - resumen por municipio/peso.
+
+Decisión:
+
+- No fusionar todo de golpe.
+- Crear MessPro como contenedor comercial con ambos módulos.
+- Mantener primero cada módulo funcional e independiente.
+- Luego estudiar cómo enlazar datos entre ellos.
+
+Idea de enlace futuro:
+
+- teléfono como identificador principal,
+- nombre + dirección como respaldo,
+- factura/orden como identificador operativo,
+- coordenadas capturadas en Ruta Mensaje reutilizables desde Jamazon Call.
