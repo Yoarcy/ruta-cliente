@@ -1,0 +1,557 @@
+# Estado completo del proyecto — Ruta Cliente
+
+Fecha de cierre de sesión: 2026-09-13, madrugada.
+Usuario: Yoa / Yoarcy.
+Asistente: DREX.
+
+## 1. Objetivo de la app
+
+Crear una app para mejorar el trabajo de mensajería/entregas de Yoa y su equipo.
+
+La app debe permitir:
+
+1. Guardar clientes visitados/entregados con ubicación GPS.
+2. Crear una base de datos de clientes con coordenadas.
+3. Buscar un cliente por nombre incompleto.
+4. Ver posibles coincidencias mostrando:
+   - nombre completo,
+   - número de identidad.
+5. Seleccionar el cliente correcto por identidad.
+6. Abrir su ubicación directamente en MAPS.ME en Android.
+7. Editar o borrar clientes.
+8. Usarse en Android y también en PC, sobre todo para planificar trabajo.
+9. En el futuro, funcionar en varios teléfonos del equipo con la misma base de datos.
+
+## 2. Campos requeridos del cliente
+
+Campos confirmados por Yoa:
+
+- Nombre completo.
+- Número de identidad.
+- Coordenadas GPS:
+  - latitud,
+  - longitud.
+- Descripción.
+
+No necesita dirección escrita obligatoria.
+
+La descripción es importante porque puede guardar referencias como:
+
+- color de casa,
+- punto de referencia,
+- cómo llamar,
+- detalle útil de entrega.
+
+## 3. Flujo de la app
+
+### Pantalla principal
+
+Debe tener dos apartados principales:
+
+1. **Recopilar información**
+   - capturar/guardar datos del cliente,
+   - tomar GPS actual,
+   - permitir ajustar coordenadas manualmente.
+
+2. **Buscar cliente**
+   - escribir nombre completo o incompleto,
+   - mostrar coincidencias,
+   - verificar identidad,
+   - abrir ubicación en MAPS.ME.
+
+### Si no existe cliente
+
+Si no aparece ningún cliente al buscar, debe mostrar mensaje/emergente indicando:
+
+- “Ese cliente no existe aún”
+- y permitir regresar al inicio.
+
+### Si aparecen opciones pero no coinciden
+
+Debe existir opción para regresar al principio.
+
+## 4. Plataforma y arquitectura elegida
+
+Se decidió construir como **PWA / app web instalable** porque:
+
+- funciona en Android,
+- funciona en PC,
+- se puede subir a GitHub público,
+- se puede usar desde navegador,
+- después puede convertirse en APK si hace falta,
+- facilita conectar con Supabase.
+
+Tecnología actual:
+
+- HTML estático.
+- CSS.
+- JavaScript puro.
+- `localStorage` como base local temporal.
+- Service Worker para PWA/caché.
+
+Carpeta base en workspace:
+
+```text
+/root/.openclaw/workspace/projects/ruta-cliente-pwa
+```
+
+Copia de trabajo en Windows:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa
+```
+
+Desde WSL:
+
+```text
+/mnt/d/SOFTWARES_DREX_YOA/ruta-cliente-pwa
+```
+
+## 5. Cómo ejecutar la app
+
+En Windows hay un lanzador:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\INICIAR_RUTA_CLIENTE.bat
+```
+
+Ese `.bat`:
+
+- entra a la carpeta correcta,
+- abre servidor local en puerto `4173`,
+- abre el navegador.
+
+Mientras se usa la app, la ventana negra del servidor debe quedar abierta.
+
+URL actual recomendada:
+
+```text
+http://localhost:4173/index.html?v=12
+```
+
+Si cambia versión, se usa `?v=N` para evitar caché.
+
+## 6. Estado técnico actual
+
+Versión actual activa: **v12-mapfix**.
+
+Archivos principales:
+
+- `index.html`
+- `styles.css`
+- `app.js`
+- `manifest.webmanifest`
+- `sw.js`
+- `README.md`
+- `tipografias.html`
+- `icons/icon.svg`
+- `INICIAR_RUTA_CLIENTE.bat` en la copia de Windows.
+
+La app actualmente permite:
+
+- guardar cliente localmente,
+- capturar GPS con `navigator.geolocation`,
+- editar datos,
+- borrar cliente,
+- buscar por nombre incompleto ignorando tildes/mayúsculas,
+- mostrar nombre + identidad,
+- abrir ubicación con URI `geo:`.
+
+## 7. MAPS.ME / apertura de mapa
+
+Yoa usa MAPS.ME en el móvil.
+
+La app usa actualmente enlace tipo:
+
+```text
+geo:LAT,LON?q=LAT,LON(NOMBRE)
+```
+
+En Android esto debería abrir la app de mapas asociada al protocolo `geo:`. Si MAPS.ME está instalado y asociado, debe abrir MAPS.ME.
+
+Importante:
+
+- En PC puede no funcionar porque Windows normalmente no sabe abrir `geo:` con MAPS.ME.
+- La prueba real debe hacerse en Android.
+
+El botón MAPS.ME en resultados:
+
+- actualmente usa solo icono,
+- se corrigió en v12 porque no funcionaba bien al tocar el SVG,
+- ahora usa `data-client-id` y evento delegado para detectar clic aunque se toque el icono.
+
+## 8. Diseño elegido y preferencias de Yoa
+
+Yoa eligió el **mockup oscuro premium** generado inicialmente.
+
+Imagen de referencia original:
+
+```text
+/root/.openclaw/media/tool-image-generation/app_mensajeria_estilo_oscuro---fa41d6a6-dc9d-46c2-a078-6b1702182cb9.png
+```
+
+Yoa se “enamoró” de esa apariencia y quiere que la app real se acerque mucho a ella.
+
+Características visuales que Yoa quiere:
+
+- estilo oscuro premium,
+- colores modernos,
+- fondo mágico con azul/violeta/rosa,
+- look profesional, no mediocre,
+- botones con brillo interno difuminado hacia dentro,
+- bordes brillantes pero finos,
+- iconos pro, no improvisados,
+- nombre de la app con estilo apetitoso/elegante,
+- fondo de app llamativo fuera de la caja del título,
+- cajas transparentes donde aplique,
+- apariencia de app móvil, no página web metida en caja.
+
+Yoa dejó claro:
+
+> No quiere una app mediocre. Quiere algo que se vea realmente pro para trabajo y portafolio.
+
+## 9. Diseño: críticas y correcciones ya hechas
+
+### Problemas señalados por Yoa
+
+1. La primera app no se parecía al mockup.
+2. Iconos feos y mal alineados.
+3. Letras/tipografía horrorosas/cavernícolas.
+4. Botones sin el brillo mágico del mockup.
+5. Fondo feo o dentro de una caja incorrecta.
+6. Título “Ruta Cliente” parecía metido en caja de cartón.
+7. Tres punticos estaban horizontales y no verticales.
+8. Tres punticos tenían caja visible, deben ser transparentes.
+9. Tres punticos deben ser más pequeños, como la mitad.
+10. En “Recopilar información”, el título ocupaba demasiado espacio.
+11. Botón volver al inicio debe estar contrario a los tres punticos, mismo formato transparente.
+12. “Guardar ubicación actual” debía decir “Capturar ubicación actual”.
+13. Icono de ese botón parecía un fósforo; debía ser más pro y acorde a colores.
+14. A todos los botones debía aplicarse el formato de los botones de pantalla principal.
+15. Botón MAPS.ME debía ser solo icono.
+16. El icono de MAPS.ME no debía ser genérico; si no se usa el oficial, crear uno parecido.
+17. Luego reportó que el botón MAPS.ME no funcionaba.
+
+### Correcciones realizadas
+
+- Se restauró y se siguió desde v7 cuando el modo calco no convenció.
+- Se creó v9 con:
+  - tres puntos verticales,
+  - transparentes,
+  - más pequeños,
+  - barra superior en pantallas internas,
+  - botón volver tipo icono transparente,
+  - título interno compacto,
+  - botón “Capturar ubicación actual”,
+  - icono SVG GPS mejorado,
+  - botones internos con estilo similar a principal.
+
+- Se creó v10/v11:
+  - botón MAPS.ME solo icono,
+  - icono estilo app de mapas parecido, no copia exacta de marca.
+
+- Se creó v12:
+  - fix del botón MAPS.ME para que funcione al tocar el SVG,
+  - evento delegado `.mapsme-btn`,
+  - `data-client-id`,
+  - apertura robusta con `openMapsMe(id)`.
+
+## 10. Tipografía
+
+Yoa no quedó satisfecho con las fuentes probadas.
+
+Fuentes probadas/consideradas:
+
+- Manrope.
+- Outfit.
+- Urbanist.
+- Plus Jakarta Sans.
+- Inter.
+- Sora.
+- Avenir Next aproximada.
+- Circular Std aproximada.
+- Gilroy aproximada.
+- Roboto.
+- Montserrat.
+- Nunito Sans.
+- Poppins.
+- Geist.
+- DM Sans.
+- Rubik.
+- Space Grotesk.
+
+Se creó página para comparar:
+
+```text
+http://localhost:4173/tipografias.html
+```
+
+Yoa dijo que:
+
+- **Plus Jakarta Sans** es la que más se acerca,
+- pero todavía no llega al estilo de la imagen.
+
+Actualmente la app usa:
+
+```css
+Plus Jakarta Sans
+```
+
+Pendiente:
+
+- Seguir buscando una fuente más cercana al mockup.
+- Candidatas importantes: Gilroy real, Avenir Next real, Circular Std real, Sora, Plus Jakarta Sans ajustada con pesos/letter-spacing.
+- Tener en cuenta que el mockup fue generado como imagen y puede no corresponder a una fuente real exacta.
+
+## 11. Versiones importantes y backups
+
+### Backup de versión 7
+
+Antes del intento de modo calco se guardó backup v7 en:
+
+```text
+D:\SOFTWARES_DREX_YOA\backups_ruta_cliente\
+```
+
+Backups creados:
+
+```text
+/mnt/d/SOFTWARES_DREX_YOA/backups_ruta_cliente/ruta-cliente-pwa_workspace_v7_20260913_020450
+/mnt/d/SOFTWARES_DREX_YOA/backups_ruta_cliente/ruta-cliente-pwa_D_v7_20260913_020450
+```
+
+Se probó un “modo calco” con la imagen de referencia detrás, pero Yoa dijo que así no iba a funcionar. Se restauró v7 y se continuó desde ahí.
+
+### Versión actual
+
+Actual al cerrar: v12-mapfix.
+
+URL:
+
+```text
+http://localhost:4173/index.html?v=12
+```
+
+## 12. Supabase / base compartida para varios teléfonos
+
+Yoa preguntó cómo hacer que funcione en varios teléfonos con la misma base de datos.
+
+Se explicó:
+
+- Actualmente `localStorage` guarda por dispositivo.
+- Para varios teléfonos hace falta base en nube.
+- Recomendación: **Supabase**.
+
+Motivos de Supabase:
+
+- plan gratis para empezar,
+- base PostgreSQL,
+- API fácil desde frontend,
+- funciona bien con PWA,
+- permite que todos los teléfonos vean/actualicen la misma base,
+- luego permite auth/usuarios,
+- compatible con GitHub público si se cuidan reglas y claves.
+
+## 13. Tabla Supabase propuesta
+
+SQL propuesto para crear tabla:
+
+```sql
+create table public.clientes (
+  id uuid primary key default gen_random_uuid(),
+  nombre_completo text not null,
+  identidad text not null,
+  descripcion text,
+  latitud double precision not null,
+  longitud double precision not null,
+  creado_por text,
+  creado_en timestamptz default now(),
+  actualizado_en timestamptz default now()
+);
+
+create index clientes_nombre_idx
+on public.clientes using gin (to_tsvector('spanish', nombre_completo));
+
+alter table public.clientes enable row level security;
+
+create policy "clientes lectura publica"
+on public.clientes
+for select
+using (true);
+
+create policy "clientes insertar publico"
+on public.clientes
+for insert
+with check (true);
+
+create policy "clientes actualizar publico"
+on public.clientes
+for update
+using (true)
+with check (true);
+
+create policy "clientes borrar publico"
+on public.clientes
+for delete
+using (true);
+```
+
+Importante:
+
+- Esto abre lectura/escritura a cualquiera con el enlace/API.
+- Sirve para prueba inicial.
+- Para uso real se debe proteger antes de publicar ampliamente.
+
+## 14. Seguridad recomendada para Supabase
+
+Yoa preguntó si cualquier teléfono del equipo puede actualizar la BD.
+
+Respuesta:
+
+- Sí, con Supabase todos los teléfonos pueden actualizar la misma base.
+- Pero si está abierto, cualquiera con la app/enlace podría hacerlo.
+
+Opciones recomendadas:
+
+### Opción simple
+
+Clave de equipo dentro de la app:
+
+- La app pide una clave.
+- Solo quien tenga la clave puede guardar/modificar/borrar.
+- Fácil de implementar.
+- Mejor que base abierta.
+
+### Opción profesional
+
+Supabase Auth:
+
+- cada mensajero tiene usuario/contraseña,
+- se sabe quién creó/modificó,
+- más seguro,
+- más trabajo.
+
+Recomendación actual:
+
+1. Primero conectar Supabase para prueba.
+2. Luego agregar mínimo clave de equipo.
+3. Antes de subir a GitHub público, no dejar base editable por cualquiera.
+
+## 15. Supabase registro / estado al parar
+
+Yoa empezó a registrarse en Supabase.
+
+Se le indicó:
+
+- entrar a `https://supabase.com`,
+- botón “Comienza tu proyecto”,
+- usar GitHub si puede.
+
+Yoa no recordaba su GitHub.
+
+Memoria indica que su usuario GitHub es probablemente:
+
+```text
+Yoarcy
+```
+
+Perfil:
+
+```text
+https://github.com/Yoarcy
+```
+
+Luego apareció pantalla de GitHub pidiendo autenticación de dos factores.
+
+Se explicó que era código 2FA de:
+
+- Google Authenticator,
+- Microsoft Authenticator,
+- Authy,
+- 2FAS,
+- Aegis,
+- GitHub Mobile,
+- o códigos de recuperación.
+
+Yoa decidió parar para descansar antes de resolver esto.
+
+Pendiente mañana:
+
+- continuar login de Supabase/GitHub,
+- si no recuerda 2FA, usar “Más opciones” en GitHub,
+- ver si tiene app autenticadora o recovery codes,
+- si no se puede con GitHub, registrarse en Supabase por email.
+
+## 16. GitHub / portafolio
+
+Regla fija de Yoa:
+
+Todos los proyectos se subirán a GitHub público como portafolio.
+
+Importante antes de publicar:
+
+- No dejar referencias locales:
+  - `localhost`,
+  - `127.0.0.1`,
+  - IP LAN tipo `192.168.x.x`,
+  - rutas `file://`,
+  - rutas Windows `D:\...`,
+  - rutas WSL `/root/...`.
+- Usar rutas relativas o configuración pública segura.
+- No subir claves secretas.
+- `anon public key` de Supabase puede ser pública si RLS está bien configurado, pero hay que revisar.
+- Nunca subir `service_role key`.
+
+## 17. Próximos pasos recomendados
+
+Al retomar mañana:
+
+1. Confirmar que la versión actual v12 se ve/funciona bien:
+   - abrir `http://localhost:4173/index.html?v=12`,
+   - probar búsqueda,
+   - probar botón MAPS.ME,
+   - probar desde Android si es posible.
+
+2. Revisar diseño:
+   - tres puntos,
+   - botón volver,
+   - título compacto,
+   - botón GPS,
+   - botones internos,
+   - icono MAPS.ME.
+
+3. Continuar Supabase:
+   - resolver registro/login,
+   - crear proyecto `ruta-cliente`,
+   - crear tabla,
+   - obtener Project URL y anon public key.
+
+4. Conectar app a Supabase:
+   - cargar clientes desde Supabase,
+   - insertar cliente,
+   - actualizar cliente,
+   - borrar cliente,
+   - búsqueda en cliente.
+
+5. Después agregar seguridad:
+   - clave de equipo o auth.
+
+6. Luego preparar GitHub:
+   - README profesional,
+   - limpieza de referencias locales,
+   - configuración segura,
+   - repo público.
+
+## 18. Notas de estilo para DREX al continuar
+
+Yoa está cansado de repetir detalles. Al retomar:
+
+- No pedirle que repita el objetivo.
+- Leer este documento primero.
+- Mantener tono directo y práctico.
+- No proponer teoría larga.
+- Seguir paso a paso.
+- Priorizar resultados visuales/profesionales.
+- Si el diseño se ve mediocre, asumirlo y corregirlo.
+- Yoa valora que la app sea atractiva, no solo funcional.
+

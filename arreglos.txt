@@ -1,0 +1,13 @@
+colores y estilos
+funcionamiento en la nuve
+recordar mañana
+
+
+
+
+
+
+
+
+
+ python -m http.server 4173

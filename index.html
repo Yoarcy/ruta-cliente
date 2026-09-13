@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>Ruta Cliente</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css?v=13-cloud" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="map-lines" aria-hidden="true"></div>
+      <button class="top-menu-btn" type="button" id="topMenuBtn" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+      <div class="route-line" aria-hidden="true">
+        <svg viewBox="0 0 360 170" preserveAspectRatio="none">
+          <path d="M42 130 C96 84 108 150 154 104 S220 64 242 82 S285 118 330 38" />
+          <circle cx="76" cy="101" r="7" />
+          <circle cx="170" cy="92" r="7" />
+          <circle cx="252" cy="84" r="7" />
+        </svg>
+      </div>
+      <div class="brand-row">
+        <div class="brand-pin" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-12A7 7 0 1 0 5 9c0 5.9 7 12 7 12Z" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="9" r="2.35" stroke="currentColor" stroke-width="1.9"/></svg>
+        </div>
+        <div>
+          <h1>Ruta Cliente</h1>
+          <p class="subtitle">Conecta clientes, mueve tu mundo</p>
+        </div>
+      </div>
+      <div class="mini-card">Más clientes<br><strong>Un mejor mañana</strong></div>
+    </header>
+
+    <main>
+      <section id="home" class="screen active" aria-labelledby="homeTitle">
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span id="totalClients">0</span>
+            <small>clientes guardados</small>
+          </article>
+          <article class="stat-card">
+            <span id="lastSync">Local</span>
+            <small>base de datos</small>
+          </article>
+        </div>
+
+        <h2 id="homeTitle" class="section-title">¿Qué vas a hacer?</h2>
+        <div class="action-grid">
+          <button class="big-action" data-go="capture">
+            <span class="action-icon">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </span>
+            <strong>Recopilar información</strong>
+            <small>Nombre, identidad, descripción y GPS</small>
+          </button>
+          <button class="big-action secondary" data-go="search">
+            <span class="action-icon">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="5.8" stroke="currentColor" stroke-width="2"/><path d="m15.4 15.4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <strong>Buscar cliente</strong>
+            <small>Buscar por nombre y abrir ubicación</small>
+          </button>
+        </div>
+      </section>
+
+      <section id="capture" class="screen" aria-labelledby="captureTitle">
+        <div class="screen-bar"><button class="icon-back" data-go="home" aria-label="Volver al inicio">‹</button><h2 id="captureTitle" class="section-title compact-title">Recopilar información</h2></div>
+
+        <form id="clientForm" class="glass-card">
+          <input type="hidden" id="clientId" />
+          <label>Nombre completo
+            <input id="fullName" autocomplete="name" placeholder="Ej: Juan Carlos Pérez" required />
+          </label>
+          <label>Número de identidad
+            <input id="identity" inputmode="numeric" placeholder="Ej: 90010112345" required />
+          </label>
+          <label>Descripción
+            <textarea id="description" rows="3" placeholder="Ej: portón negro, llamar al llegar"></textarea>
+          </label>
+
+          <div class="coord-grid">
+            <label>Latitud
+              <input id="latitude" inputmode="decimal" placeholder="23.1136" required />
+            </label>
+            <label>Longitud
+              <input id="longitude" inputmode="decimal" placeholder="-82.3666" required />
+            </label>
+          </div>
+
+          <button type="button" id="gpsBtn" class="neon-btn gps-capture-btn">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s6.5-5.7 6.5-11.4A6.5 6.5 0 0 0 5.5 9.6C5.5 15.3 12 21 12 21Z" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="9.5" r="2.3" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v2.1M21.2 12h-2.1M4.9 12H2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Capturar ubicación actual
+          </button>
+          <p id="gpsStatus" class="hint">Puedes capturar por GPS o escribir/ajustar las coordenadas manualmente.</p>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn">Guardar cliente</button>
+            <button type="button" id="clearFormBtn" class="ghost">Limpiar</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="search" class="screen" aria-labelledby="searchTitle">
+        <div class="screen-bar"><button class="icon-back" data-go="home" aria-label="Volver al inicio">‹</button><h2 id="searchTitle" class="section-title compact-title">Buscar cliente</h2></div>
+
+        <div class="search-box">
+          <input id="searchInput" placeholder="Escribe parte del nombre..." autocomplete="off" />
+        </div>
+        <div id="results" class="results"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="messageDialog">
+    <div class="dialog-card">
+      <h3 id="dialogTitle">Aviso</h3>
+      <p id="dialogText"></p>
+      <button id="dialogClose" class="primary-btn">Entendido</button>
+    </div>
+  </dialog>
+
+  <dialog id="topMenuDialog" class="sheet-dialog">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h3>Panel rápido</h3>
+        <button id="topMenuClose" class="ghost small-btn">Cerrar</button>
+      </div>
+      <div class="menu-stats">
+        <article><span id="menuTotalClients">0</span><small>clientes guardados</small></article>
+        <article><span id="menuDbStatus">Local</span><small>base de datos</small></article>
+      </div>
+      <button class="ghost menu-row" type="button">Exportar base — pronto</button>
+      <button class="ghost menu-row" type="button">Importar base — pronto</button>
+    </div>
+  </dialog>
+
+  <script src="app.js?v=13-cloud"></script>
+</body>
+</html>
