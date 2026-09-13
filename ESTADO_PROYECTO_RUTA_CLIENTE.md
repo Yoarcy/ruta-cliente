@@ -858,3 +858,39 @@ Git lab:
 ```text
 71128a5 Copy Jamazon Call for Ruta Cliente integration lab
 ```
+
+## 25. Nombre comercial MessPro y punto de partida - 2026-09-13
+
+Yoa eligió el nombre **MessPro** para la unión de Ruta Cliente + Jamazon Call.
+
+Objetivo de MessPro:
+
+- usar nube para guardar datos,
+- nutrirse de tabla Excel/Jamazon,
+- mantener apariencia/tipografía/colores premium de Ruta Cliente,
+- aprovechar llamadas/datos de Jamazon Call,
+- permitir GPS/ruta/MAPS.ME,
+- preparar desde temprano sistema de licencias/prueba gratis para distribución comercial.
+
+Decisión técnica:
+
+- MessPro debe partir de Ruta Cliente como base visual y técnica, porque ya tiene UI aprobada, APK liviana, Supabase, GPS y Git.
+- Jamazon Call queda como fuente de lógica/datos: importación Excel, llamadas, columnas reales de clientes/órdenes.
+- No tocar original de Fidel; trabajar en el lab:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab
+```
+
+Archivos creados en el lab:
+
+```text
+messpro-docs/ROADMAP_MESSPRO.md
+sql/messpro_supabase_migration.sql
+```
+
+Primer paso práctico recomendado:
+
+1. Ejecutar `sql/messpro_supabase_migration.sql` en Supabase.
+2. Adaptar Ruta Cliente/MessPro para guardar teléfono, dirección, municipio, factura, peso y fecha_plan.
+3. Luego agregar importador Excel.
