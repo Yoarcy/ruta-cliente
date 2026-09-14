@@ -1417,3 +1417,36 @@ SHA256:
 ```text
 9f556a932de5b1012a24671cc620a0562fa9eef32181387c5e6479b3c2d4ab4e
 ```
+
+
+## 40. Jamazon base v21 con selección limpia v23 - 2026-09-14
+
+Yoa reportó que la v22 rompió la búsqueda. Se regresó la base de `app.js`, `index.html`, `styles.css` y `sw.js` a la versión v21 (`b7551f8 Clean Jamazon workspace and unify client actions`), que sí buscaba bien.
+
+Corrección aplicada encima de v21:
+
+- Al escribir una nueva búsqueda se muestra otra vez el cuadro superior de resultados.
+- Al tocar/seleccionar un cliente de la lista:
+  - se oculta completamente el cuadro superior de resultados,
+  - queda visible solo el cuadro inferior del cliente seleccionado,
+  - ese cuadro inferior contiene Llamar, Mensaje, Capturar ubicación y Subir a nube.
+- Se mantiene la búsqueda de v21, sin usar la lógica problemática de v22.
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v23-jamazon-v21-select-hide.apk
+```
+
+SHA256:
+
+```text
+33b8f2e814c9c9c86d9606a8643811e6f5685939792c0722ef11c1ce3044ed07
+```
+
+Verificación técnica:
+
+- `node --check app.js` correcto.
+- `assembleRelease` correcto desde `gradlew.bat` de Windows.
+- APK contiene `index.html` apuntando a `v=23-jamazon-v21-select-hide`.
+- APK contiene la corrección `box.hidden = true` al seleccionar cliente.
