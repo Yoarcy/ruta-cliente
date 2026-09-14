@@ -1137,3 +1137,33 @@ Al retomar:
 2. Si no aprueba visual, seguir corrigiendo botones/fondo/iconos.
 3. Si aprueba, probar flujo real Excel → seleccionar cliente → capturar GPS → exportar nube → verificar Supabase.
 4. Luego implementar pantalla `Usuarios guardados en nube`.
+
+## 32. MessPro/Jamazon acciones en menú de tres puntos - 2026-09-13
+
+Yoa preguntó por qué los botones no se parecían a Ruta Cliente. Explicación: Ruta Cliente usa HTML/CSS/PWA, mientras Jamazon Call usa Android Java nativo; los botones nativos no logran igual el estilo CSS/SVG/glow de Ruta Cliente sin componentes personalizados.
+
+Nueva decisión:
+
+- Quitar botones inferiores de GPS/Nube.
+- Agregar tres puntos arriba a la izquierda.
+- Poner ahí las acciones:
+  - capturar ubicación,
+  - exportar a la nube.
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\jamazonCall-rutaCliente-lab\dist-apk\messpro-jamazoncall-menu-actions-debug.apk
+```
+
+SHA256:
+
+```text
+ce0c3c9256c33faaa124d49ad2d70b99ef49666569076cd9738ca07579871347
+```
+
+Commit lab:
+
+```text
+Move GPS cloud actions to top menu
+```
