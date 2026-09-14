@@ -1167,3 +1167,63 @@ Commit lab:
 ```text
 Move GPS cloud actions to top menu
 ```
+
+## 33. Jamazon Call reconstruido dentro de Ruta Cliente web - 2026-09-13
+
+Yoa decidió el camino correcto: revisar las funciones de Jamazon Call y replicarlas dentro de Ruta Cliente usando HTML/CSS/JavaScript, en vez de seguir peleando con Android Java nativo.
+
+Razón:
+
+- Ruta Cliente usa HTML/CSS/PWA y permite apariencia premium real.
+- Jamazon Call Java nativo tiene lógica útil pero visualmente es rígida.
+- Se conserva el trabajo funcional de Fidel como referencia, pero la nueva implementación vive dentro de Ruta Cliente/MessPro.
+
+Implementado:
+
+- Botón nuevo en página principal: `Jamazon Call`.
+- Bloque/pantalla nueva `Jamazon Call` dentro de Ruta Cliente.
+- Importar Excel `.xlsx`, `.xls`, `.csv` usando librería local SheetJS (`vendor/xlsx.full.min.js`).
+- Normalización de columnas estilo Jamazon:
+  - factura/id → `id_excel`,
+  - número/orden → `numero`,
+  - teléfono/celular → `telefono`,
+  - dirección,
+  - municipio/ciudad,
+  - nombre/destinatario/cliente,
+  - peso,
+  - descripción/referencia.
+- Resumen total:
+  - clientes,
+  - peso total,
+  - clientes y peso por municipio.
+- Búsqueda inteligente por:
+  - orden/número,
+  - factura/ID,
+  - nombre,
+  - teléfono,
+  - dirección/municipio,
+  - últimos dígitos.
+- Selección de cliente/orden.
+- Acciones:
+  - llamar (`tel:`),
+  - mensaje (`sms:`),
+  - capturar GPS,
+  - guardar en Supabase/nube con estructura actual `clientes`.
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v16-jamazon-web.apk
+```
+
+SHA256:
+
+```text
+91661afac44749f7161c330f4c086166b0c0de56b32bb3e1bc0553c37c6b98a2
+```
+
+Notas:
+
+- Este APK crece porque incluye lector Excel completo local.
+- El original de Fidel no se toca.
+- El lab Jamazon queda como referencia técnica, pero el trabajo principal vuelve a Ruta Cliente/MessPro web.

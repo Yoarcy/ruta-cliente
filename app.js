@@ -364,3 +364,263 @@ async function deleteCloudClient(id) {
     return false;
   }
 }
+
+// --- Jamazon Call web module inside Ruta Cliente / MessPro ---
+const JAMAZON_STORAGE_KEY = 'messpro.jamazon.rows.v1';
+let jamazonRows = loadJamazonRows();
+let jamazonSelected = null;
+let jamazonGps = null;
+let jamazonSearchTimer = null;
+
+initJamazonModule();
+
+function initJamazonModule() {
+  if (!$('jamazonExcel')) return;
+  $('jamazonExcel').addEventListener('change', importJamazonExcel);
+  $('jamazonSearch').addEventListener('input', () => {
+    clearTimeout(jamazonSearchTimer);
+    jamazonSearchTimer = setTimeout(renderJamazonMatches, 180);
+  });
+  $('jzCallBtn').addEventListener('click', callJamazonClient);
+  $('jzSmsBtn').addEventListener('click', smsJamazonClient);
+  $('jzGpsBtn').addEventListener('click', captureJamazonGps);
+  $('jzCloudBtn').addEventListener('click', saveJamazonToCloud);
+  renderJamazonSummary();
+  renderJamazonMatches();
+}
+function loadJamazonRows() {
+  try { return JSON.parse(localStorage.getItem(JAMAZON_STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+function persistJamazonRows() {
+  localStorage.setItem(JAMAZON_STORAGE_KEY, JSON.stringify(jamazonRows));
+}
+async function importJamazonExcel(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  $('jamazonFileName').textContent = file.name;
+  try {
+    const data = await file.arrayBuffer();
+    const workbook = XLSX.read(data, { type: 'array' });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+    jamazonRows = parseJamazonRows(rows, file.name);
+    persistJamazonRows();
+    jamazonSelected = null;
+    $('jamazonSelected').hidden = true;
+    renderJamazonSummary();
+    renderJamazonMatches();
+    showMessage('Excel importado', `Se cargaron ${jamazonRows.length} clientes/órdenes desde ${file.name}.`);
+  } catch (error) {
+    console.error(error);
+    showMessage('Error importando Excel', error.message || 'No pude leer ese archivo.');
+  }
+}
+function parseJamazonRows(rows, sourceName) {
+  let headerIndex = -1;
+  let headers = [];
+  for (let i = 0; i < Math.min(rows.length, 25); i++) {
+    const normalized = rows[i].map(normalizeJamazonHeader);
+    if (normalized.includes('numero') || normalized.includes('telefono') || normalized.includes('nombre')) {
+      headerIndex = i;
+      headers = normalized;
+      break;
+    }
+  }
+  if (headerIndex < 0) throw new Error('No encontré encabezados útiles en el Excel.');
+  const out = [];
+  for (const row of rows.slice(headerIndex + 1)) {
+    const item = { fuente: sourceName };
+    row.forEach((value, index) => {
+      const key = headers[index];
+      if (!key) return;
+      item[key] = cleanJamazonCell(value);
+    });
+    if (!item.numero && !item.telefono && !item.nombre && !item.id_excel) continue;
+    item.numero = item.numero || '';
+    item.id_excel = item.id_excel || '';
+    item.municipio = item.municipio || '';
+    item.direccion = item.direccion || '';
+    item.telefono = item.telefono || '';
+    item.nombre = item.nombre || '';
+    item.peso = item.peso || '';
+    item.descripcion = item.descripcion || '';
+    out.push(item);
+  }
+  return out;
+}
+function normalizeJamazonHeader(value) {
+  const s = normalize(value).replace(/[\s_\-.:#]/g, '');
+  if (['id', 'identificador', 'factura'].includes(s)) return 'id_excel';
+  if (['numero', 'no', 'nro', 'orden', 'num', 'numeroorden'].includes(s)) return 'numero';
+  if (['telefono', 'telef', 'celular', 'phone'].includes(s)) return 'telefono';
+  if (['direccion', 'dir'].includes(s)) return 'direccion';
+  if (['municipio', 'ciudad'].includes(s)) return 'municipio';
+  if (['nombre', 'nombredeldestinatario', 'cliente', 'destinatario'].includes(s)) return 'nombre';
+  if (['peso', 'pesolb', 'pesolbs', 'libras'].includes(s)) return 'peso';
+  if (['descripcion', 'referencia', 'nota', 'notas'].includes(s)) return 'descripcion';
+  return s;
+}
+function cleanJamazonCell(value) {
+  let text = String(value ?? '').trim();
+  if (text.endsWith('.0')) text = text.slice(0, -2);
+  return text;
+}
+function renderJamazonSummary() {
+  if (!$('jamazonSummary')) return;
+  const totalWeight = jamazonRows.reduce((sum, row) => sum + parseJamazonWeight(row.peso), 0);
+  const byTown = new Map();
+  for (const row of jamazonRows) {
+    const town = row.municipio || 'Sin municipio';
+    const current = byTown.get(town) || { count: 0, weight: 0 };
+    current.count += 1;
+    current.weight += parseJamazonWeight(row.peso);
+    byTown.set(town, current);
+  }
+  let text = `Clientes: ${jamazonRows.length} | Peso total: ${formatJamazonWeight(totalWeight)}`;
+  if (byTown.size) {
+    text += '\nClientes y peso por municipio:';
+    for (const [town, data] of byTown) text += `\n- ${town}: ${data.count} clientes | Peso: ${formatJamazonWeight(data.weight)}`;
+  }
+  $('jamazonSummary').textContent = text;
+}
+function parseJamazonWeight(value) {
+  const n = Number(String(value || '').replace(',', '.').replace(/[^0-9.\-]/g, ''));
+  return Number.isFinite(n) ? n : 0;
+}
+function formatJamazonWeight(value) {
+  return Number(value || 0).toLocaleString('es', { maximumFractionDigits: 2 });
+}
+function renderJamazonMatches() {
+  const box = $('jamazonMatches');
+  if (!box) return;
+  const query = $('jamazonSearch').value.trim();
+  if (!jamazonRows.length) {
+    box.innerHTML = emptyState('Importa primero el Excel del día.');
+    return;
+  }
+  if (!query) {
+    box.innerHTML = emptyState('Escribe número, factura, nombre o teléfono para buscar.');
+    return;
+  }
+  const matches = searchJamazonRows(query).slice(0, 50);
+  if (!matches.length) {
+    box.innerHTML = emptyState('No encontré coincidencias en el Excel cargado.');
+    return;
+  }
+  box.innerHTML = matches.map((row, index) => `
+    <article class="result-card jamazon-match" data-jz-index="${jamazonRows.indexOf(row)}">
+      <div class="result-top">
+        <div>
+          <h3>${escapeHtml(row.nombre || 'Sin nombre')}</h3>
+          <small>Orden: ${escapeHtml(row.numero || '-')} | Factura: ${escapeHtml(row.id_excel || '-')}</small>
+        </div>
+        <span class="badge">${escapeHtml(row.municipio || 'GPS')}</span>
+      </div>
+      <p class="hint">${escapeHtml(row.direccion || 'Sin dirección')} ${row.telefono ? ' · Tel: ' + escapeHtml(row.telefono) : ''}</p>
+    </article>`).join('');
+  box.querySelectorAll('.jamazon-match').forEach((card) => card.addEventListener('click', () => selectJamazonRow(Number(card.dataset.jzIndex))));
+}
+function searchJamazonRows(query) {
+  const q = String(query || '').trim();
+  const qNorm = normalize(q);
+  const qCompact = qNorm.replace(/\s+/g, '');
+  const qDigits = onlyDigits(q);
+  const exact = [];
+  const partial = [];
+  for (let i = jamazonRows.length - 1; i >= 0; i--) {
+    const row = jamazonRows[i];
+    const values = [row.numero, row.id_excel, row.nombre, row.telefono, row.direccion, row.municipio].map((v) => String(v || ''));
+    const norms = values.map(normalize);
+    const digits = [row.numero, row.id_excel, row.telefono].map(onlyDigits);
+    const isExact = values.some((v) => v && v.toLowerCase() === q.toLowerCase()) || norms[2] === qNorm;
+    const isPartial = norms.some((v) => v.includes(qNorm))
+      || norms.some((v) => v.replace(/\s+/g, '').includes(qCompact))
+      || (qDigits.length >= 3 && digits.some((d) => d && (d.endsWith(qDigits) || qDigits.endsWith(d) || sameLastDigits(d, qDigits, 8))));
+    if (isExact) exact.push(row);
+    else if (isPartial) partial.push(row);
+  }
+  return exact.length === 1 ? exact : exact.concat(partial);
+}
+function selectJamazonRow(index) {
+  jamazonSelected = jamazonRows[index];
+  jamazonGps = null;
+  if (!jamazonSelected) return;
+  $('jamazonSelected').hidden = false;
+  $('jzName').textContent = jamazonSelected.nombre || 'Sin nombre';
+  $('jzMeta').textContent = `Orden: ${jamazonSelected.numero || '-'} | Factura: ${jamazonSelected.id_excel || '-'}`;
+  $('jzAddress').textContent = `Municipio: ${jamazonSelected.municipio || '-'}\nDirección: ${jamazonSelected.direccion || '-'}`;
+  $('jzPhone').textContent = `Teléfono: ${jamazonSelected.telefono || '-'}`;
+  $('jzWeight').textContent = `Peso: ${jamazonSelected.peso || '-'}`;
+  $('jzDescription').value = jamazonSelected.descripcion || '';
+  $('jzGpsStatus').textContent = 'Cliente seleccionado. Captura GPS antes de guardar en nube.';
+  $('jamazonSelected').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function callJamazonClient() {
+  if (!jamazonSelected?.telefono) return showMessage('Sin teléfono', 'Ese cliente no tiene teléfono en el Excel.');
+  window.location.href = `tel:${encodeURIComponent(jamazonSelected.telefono)}`;
+}
+function smsJamazonClient() {
+  if (!jamazonSelected?.telefono) return showMessage('Sin teléfono', 'Ese cliente no tiene teléfono en el Excel.');
+  window.location.href = `sms:${encodeURIComponent(jamazonSelected.telefono)}`;
+}
+function captureJamazonGps() {
+  if (!navigator.geolocation) return showMessage('GPS no disponible', 'Este equipo no permite capturar ubicación GPS.', { id: 'location-settings', label: 'Abrir ubicación' });
+  $('jzGpsStatus').textContent = 'Buscando ubicación actual...';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      jamazonGps = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: pos.coords.accuracy };
+      $('jzGpsStatus').textContent = `GPS capturado: ${jamazonGps.latitude.toFixed(7)}, ${jamazonGps.longitude.toFixed(7)} · precisión ${Math.round(jamazonGps.accuracy)} m.`;
+    },
+    (error) => {
+      const denied = error && error.code === 1;
+      $('jzGpsStatus').textContent = 'No se pudo capturar GPS.';
+      showMessage(
+        denied ? 'Permiso de ubicación' : 'GPS no disponible',
+        denied ? 'Activa ubicación para la app en Ajustes > Permisos.' : 'Activa el GPS y vuelve a intentar.',
+        { id: denied ? 'app-settings' : 'location-settings', label: denied ? 'Abrir ajustes' : 'Abrir ubicación' }
+      );
+    },
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+  );
+}
+async function saveJamazonToCloud() {
+  if (!jamazonSelected) return showMessage('Sin cliente', 'Selecciona primero un cliente del Excel.');
+  if (!jamazonGps) return showMessage('Falta GPS', 'Captura primero la ubicación actual.');
+  jamazonSelected.descripcion = $('jzDescription').value.trim();
+  persistJamazonRows();
+  const identity = jamazonSelected.telefono || jamazonSelected.numero || jamazonSelected.id_excel || 'jamazon';
+  const description = [
+    jamazonSelected.descripcion,
+    `Tel: ${jamazonSelected.telefono || '-'}`,
+    `Orden: ${jamazonSelected.numero || '-'}`,
+    `Factura/ID: ${jamazonSelected.id_excel || '-'}`,
+    `Municipio: ${jamazonSelected.municipio || '-'}`,
+    `Dirección: ${jamazonSelected.direccion || '-'}`,
+    `Peso: ${jamazonSelected.peso || '-'}`,
+    `Fuente: Jamazon Excel / MessPro`,
+  ].filter(Boolean).join('\n');
+  const client = {
+    id: crypto.randomUUID(),
+    fullName: jamazonSelected.nombre || `Cliente ${identity}`,
+    identity,
+    description,
+    latitude: jamazonGps.latitude,
+    longitude: jamazonGps.longitude,
+    updatedAt: new Date().toISOString(),
+  };
+  const ok = await saveCloudClient(client, false);
+  if (ok) {
+    clients.unshift(client);
+    persist({ statusText: 'Nube', skipRender: true });
+    showMessage('Guardado en nube', 'Cliente Jamazon guardado en Supabase con ubicación GPS.');
+  } else {
+    showMessage('No se pudo guardar', 'Revisa conexión o Supabase. El cliente no se exportó.');
+  }
+}
+function onlyDigits(value) {
+  return String(value || '').replace(/\D/g, '');
+}
+function sameLastDigits(a, b, n) {
+  return a.length >= n && b.length >= n && a.slice(-n) === b.slice(-n);
+}

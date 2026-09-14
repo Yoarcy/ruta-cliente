@@ -27,4 +27,5 @@ function copyDir(src, dest) {
   }
 }
 copyDir(path.join(root, 'icons'), path.join(out, 'icons'));
+copyDir(path.join(root, 'vendor'), path.join(out, 'vendor'));
 console.log('www preparado para Android:', out);
