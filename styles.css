@@ -446,3 +446,52 @@ button:disabled {
   position: relative;
   z-index: 1;
 }
+
+/* v17 fixes */
+.sheet-dialog {
+  margin: auto;
+  max-width: 94vw;
+  max-height: 90vh;
+}
+.sheet-card {
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: .9rem;
+  margin-top: 10px;
+}
+.check-row input {
+  width: auto;
+  accent-color: #35d9ff;
+}
+.jamazon-icon-actions {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+.icon-action-btn {
+  min-height: 64px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(15, 23, 42, .92), rgba(55, 48, 163, .74));
+  border: 1px solid rgba(125, 211, 252, .42);
+  box-shadow: 0 16px 32px rgba(2, 6, 23, .32), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 28px rgba(53, 217, 255, .10);
+}
+.icon-action-btn svg {
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 0 10px rgba(53,217,255,.52));
+}
+.icon-action-btn:disabled {
+  opacity: .38;
+  filter: grayscale(.7);
+}

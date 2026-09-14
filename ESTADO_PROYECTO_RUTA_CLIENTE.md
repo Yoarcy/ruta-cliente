@@ -1227,3 +1227,42 @@ Notas:
 - Este APK crece porque incluye lector Excel completo local.
 - El original de Fidel no se toca.
 - El lab Jamazon queda como referencia técnica, pero el trabajo principal vuelve a Ruta Cliente/MessPro web.
+
+## 34. Correcciones Jamazon web completas v17 - 2026-09-13
+
+Yoa revisó la versión web de Jamazon dentro de Ruta Cliente y pidió correcciones importantes.
+
+Cambios realizados:
+
+- Se eliminó el botón y bloque  de la página principal. Ese flujo ahora se hará desde Jamazon Call.
+- La búsqueda Jamazon ya NO busca por factura/ID para evitar conflicto con la primera columna del Excel.
+- La búsqueda queda por:
+  - número/primera columna,
+  - nombre,
+  - teléfono,
+  - dirección/municipio,
+  - últimos dígitos.
+- Se corrigió el menú de tres puntos para que quede centrado y no cortado por la izquierda.
+- En la información de cada cliente se agregaron botones de acción con solo iconos:
+  - icono MAPS.ME/ubicación para capturar coordenadas,
+  - icono nube para subir a Supabase.
+- El botón nube queda desactivado hasta que se capture ubicación.
+- Al capturar GPS, las coordenadas se agregan al cliente importado.
+- Si no hay conexión o Supabase falla, la operación se guarda en cola pendiente local.
+- Cuando vuelve la conexión, la app intenta exportar pendientes.
+- Se amplió el módulo de mensajes:
+  - mensaje al cliente seleccionado,
+  - mensaje masivo a todos los teléfonos cargados,
+  - cola de SMS que abre el próximo mensaje al volver a la app.
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v17-jamazon-complete.apk
+```
+
+SHA256:
+
+```text
+e6027793d6fe8c1e44b19a0b68fbf67e9771a6d4cb73b416b9f0418d17859792
+```

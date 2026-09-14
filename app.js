@@ -9,9 +9,9 @@ let searchTimer = null;
 
 const screens = document.querySelectorAll('.screen');
 document.querySelectorAll('[data-go]').forEach((btn) => btn.addEventListener('click', () => showScreen(btn.dataset.go)));
-$('gpsBtn').addEventListener('click', captureGps);
-$('clientForm').addEventListener('submit', saveClient);
-$('clearFormBtn').addEventListener('click', clearForm);
+$('gpsBtn')?.addEventListener('click', captureGps);
+$('clientForm')?.addEventListener('submit', saveClient);
+$('clearFormBtn')?.addEventListener('click', clearForm);
 $('searchInput').addEventListener('input', scheduleSearch);
 document.addEventListener('click', (event) => {
   const btn = event.target.closest('.mapsme-btn');
@@ -367,9 +367,11 @@ async function deleteCloudClient(id) {
 
 // --- Jamazon Call web module inside Ruta Cliente / MessPro ---
 const JAMAZON_STORAGE_KEY = 'messpro.jamazon.rows.v1';
+const JAMAZON_PENDING_KEY = 'messpro.jamazon.pendingCloud.v1';
 let jamazonRows = loadJamazonRows();
 let jamazonSelected = null;
 let jamazonGps = null;
+let jamazonPendingCloud = loadJamazonPendingCloud();
 let jamazonSearchTimer = null;
 
 initJamazonModule();
@@ -383,14 +385,26 @@ function initJamazonModule() {
   });
   $('jzCallBtn').addEventListener('click', callJamazonClient);
   $('jzSmsBtn').addEventListener('click', smsJamazonClient);
+  $('jzSendMessageBtn').addEventListener('click', prepareJamazonMessage);
   $('jzGpsBtn').addEventListener('click', captureJamazonGps);
   $('jzCloudBtn').addEventListener('click', saveJamazonToCloud);
   renderJamazonSummary();
   renderJamazonMatches();
+  window.addEventListener('online', flushJamazonPendingCloud);
+  window.addEventListener('focus', continueJamazonSmsQueue);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) continueJamazonSmsQueue(); });
+  flushJamazonPendingCloud();
 }
 function loadJamazonRows() {
   try { return JSON.parse(localStorage.getItem(JAMAZON_STORAGE_KEY)) || []; }
   catch { return []; }
+}
+function loadJamazonPendingCloud() {
+  try { return JSON.parse(localStorage.getItem(JAMAZON_PENDING_KEY)) || []; }
+  catch { return []; }
+}
+function persistJamazonPendingCloud() {
+  localStorage.setItem(JAMAZON_PENDING_KEY, JSON.stringify(jamazonPendingCloud));
 }
 function persistJamazonRows() {
   localStorage.setItem(JAMAZON_STORAGE_KEY, JSON.stringify(jamazonRows));
@@ -478,6 +492,7 @@ function renderJamazonSummary() {
     byTown.set(town, current);
   }
   let text = `Clientes: ${jamazonRows.length} | Peso total: ${formatJamazonWeight(totalWeight)}`;
+  if (jamazonPendingCloud.length) text += `\nPendientes de nube: ${jamazonPendingCloud.length}`;
   if (byTown.size) {
     text += '\nClientes y peso por municipio:';
     for (const [town, data] of byTown) text += `\n- ${town}: ${data.count} clientes | Peso: ${formatJamazonWeight(data.weight)}`;
@@ -513,7 +528,7 @@ function renderJamazonMatches() {
       <div class="result-top">
         <div>
           <h3>${escapeHtml(row.nombre || 'Sin nombre')}</h3>
-          <small>Orden: ${escapeHtml(row.numero || '-')} | Factura: ${escapeHtml(row.id_excel || '-')}</small>
+          <small>Número: ${escapeHtml(row.numero || '-')} | Factura: ${escapeHtml(row.id_excel || '-')}</small>
         </div>
         <span class="badge">${escapeHtml(row.municipio || 'GPS')}</span>
       </div>
@@ -530,10 +545,11 @@ function searchJamazonRows(query) {
   const partial = [];
   for (let i = jamazonRows.length - 1; i >= 0; i--) {
     const row = jamazonRows[i];
-    const values = [row.numero, row.id_excel, row.nombre, row.telefono, row.direccion, row.municipio].map((v) => String(v || ''));
+    // No buscar por factura/id_excel: crea conflicto con la primera columna número.
+    const values = [row.numero, row.nombre, row.telefono, row.direccion, row.municipio].map((v) => String(v || ''));
     const norms = values.map(normalize);
-    const digits = [row.numero, row.id_excel, row.telefono].map(onlyDigits);
-    const isExact = values.some((v) => v && v.toLowerCase() === q.toLowerCase()) || norms[2] === qNorm;
+    const digits = [row.numero, row.telefono].map(onlyDigits);
+    const isExact = values.some((v) => v && v.toLowerCase() === q.toLowerCase()) || norms[1] === qNorm;
     const isPartial = norms.some((v) => v.includes(qNorm))
       || norms.some((v) => v.replace(/\s+/g, '').includes(qCompact))
       || (qDigits.length >= 3 && digits.some((d) => d && (d.endsWith(qDigits) || qDigits.endsWith(d) || sameLastDigits(d, qDigits, 8))));
@@ -548,11 +564,14 @@ function selectJamazonRow(index) {
   if (!jamazonSelected) return;
   $('jamazonSelected').hidden = false;
   $('jzName').textContent = jamazonSelected.nombre || 'Sin nombre';
-  $('jzMeta').textContent = `Orden: ${jamazonSelected.numero || '-'} | Factura: ${jamazonSelected.id_excel || '-'}`;
+  $('jzMeta').textContent = `Número: ${jamazonSelected.numero || '-'} | Factura: ${jamazonSelected.id_excel || '-'}`;
   $('jzAddress').textContent = `Municipio: ${jamazonSelected.municipio || '-'}\nDirección: ${jamazonSelected.direccion || '-'}`;
   $('jzPhone').textContent = `Teléfono: ${jamazonSelected.telefono || '-'}`;
   $('jzWeight').textContent = `Peso: ${jamazonSelected.peso || '-'}`;
   $('jzDescription').value = jamazonSelected.descripcion || '';
+  $('jzMessageText').value = '';
+  $('jzMessageAll').checked = false;
+  $('jzCloudBtn').disabled = true;
   $('jzGpsStatus').textContent = 'Cliente seleccionado. Captura GPS antes de guardar en nube.';
   $('jamazonSelected').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -562,7 +581,40 @@ function callJamazonClient() {
 }
 function smsJamazonClient() {
   if (!jamazonSelected?.telefono) return showMessage('Sin teléfono', 'Ese cliente no tiene teléfono en el Excel.');
-  window.location.href = `sms:${encodeURIComponent(jamazonSelected.telefono)}`;
+  const body = $('jzMessageText')?.value || '';
+  window.location.href = `sms:${encodeURIComponent(jamazonSelected.telefono)}${body ? `?body=${encodeURIComponent(body)}` : ''}`;
+}
+function prepareJamazonMessage() {
+  const text = $('jzMessageText').value.trim();
+  if (!text) return showMessage('Mensaje vacío', 'Escribe el mensaje que quieres enviar.');
+  if ($('jzMessageAll').checked) {
+    const phones = [...new Set(jamazonRows.map((row) => row.telefono).filter(Boolean))];
+    if (!phones.length) return showMessage('Sin teléfonos', 'No hay teléfonos en el Excel cargado.');
+    const first = phones[0];
+    localStorage.setItem('messpro.jamazon.smsQueue.v1', JSON.stringify({ phones, text, index: 1, active: true }));
+    showMessage('Mensaje masivo preparado', `Se preparó una cola de ${phones.length} teléfonos. Android abrirá el primero; al volver a la app podrás abrir el siguiente.`);
+    window.location.href = `sms:${encodeURIComponent(first)}?body=${encodeURIComponent(text)}`;
+    return;
+  }
+  smsJamazonClient();
+}
+function continueJamazonSmsQueue() {
+  let queue;
+  try { queue = JSON.parse(localStorage.getItem('messpro.jamazon.smsQueue.v1') || 'null'); }
+  catch { queue = null; }
+  if (!queue?.active || !Array.isArray(queue.phones)) return;
+  if (queue.index >= queue.phones.length) {
+    localStorage.removeItem('messpro.jamazon.smsQueue.v1');
+    showMessage('Mensajes completados', 'Ya se abrió la cola completa de mensajes.');
+    return;
+  }
+  const next = queue.phones[queue.index];
+  const remaining = queue.phones.length - queue.index;
+  const openNext = confirm(`Quedan ${remaining} mensajes por abrir. ¿Abrir el próximo SMS?`);
+  if (!openNext) return;
+  queue.index += 1;
+  localStorage.setItem('messpro.jamazon.smsQueue.v1', JSON.stringify(queue));
+  window.location.href = `sms:${encodeURIComponent(next)}?body=${encodeURIComponent(queue.text || '')}`;
 }
 function captureJamazonGps() {
   if (!navigator.geolocation) return showMessage('GPS no disponible', 'Este equipo no permite capturar ubicación GPS.', { id: 'location-settings', label: 'Abrir ubicación' });
@@ -570,7 +622,14 @@ function captureJamazonGps() {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       jamazonGps = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: pos.coords.accuracy };
-      $('jzGpsStatus').textContent = `GPS capturado: ${jamazonGps.latitude.toFixed(7)}, ${jamazonGps.longitude.toFixed(7)} · precisión ${Math.round(jamazonGps.accuracy)} m.`;
+      if (jamazonSelected) {
+        jamazonSelected.latitud = jamazonGps.latitude;
+        jamazonSelected.longitud = jamazonGps.longitude;
+        jamazonSelected.descripcion = $('jzDescription').value.trim();
+        persistJamazonRows();
+      }
+      $('jzCloudBtn').disabled = false;
+      $('jzGpsStatus').textContent = `GPS capturado y agregado al cliente: ${jamazonGps.latitude.toFixed(7)}, ${jamazonGps.longitude.toFixed(7)} · precisión ${Math.round(jamazonGps.accuracy)} m.`;
     },
     (error) => {
       const denied = error && error.code === 1;
@@ -586,37 +645,57 @@ function captureJamazonGps() {
 }
 async function saveJamazonToCloud() {
   if (!jamazonSelected) return showMessage('Sin cliente', 'Selecciona primero un cliente del Excel.');
-  if (!jamazonGps) return showMessage('Falta GPS', 'Captura primero la ubicación actual.');
+  if (!jamazonGps && !(jamazonSelected.latitud && jamazonSelected.longitud)) return showMessage('Falta GPS', 'Captura primero la ubicación actual.');
   jamazonSelected.descripcion = $('jzDescription').value.trim();
   persistJamazonRows();
-  const identity = jamazonSelected.telefono || jamazonSelected.numero || jamazonSelected.id_excel || 'jamazon';
-  const description = [
-    jamazonSelected.descripcion,
-    `Tel: ${jamazonSelected.telefono || '-'}`,
-    `Orden: ${jamazonSelected.numero || '-'}`,
-    `Factura/ID: ${jamazonSelected.id_excel || '-'}`,
-    `Municipio: ${jamazonSelected.municipio || '-'}`,
-    `Dirección: ${jamazonSelected.direccion || '-'}`,
-    `Peso: ${jamazonSelected.peso || '-'}`,
-    `Fuente: Jamazon Excel / MessPro`,
-  ].filter(Boolean).join('\n');
-  const client = {
-    id: crypto.randomUUID(),
-    fullName: jamazonSelected.nombre || `Cliente ${identity}`,
-    identity,
-    description,
-    latitude: jamazonGps.latitude,
-    longitude: jamazonGps.longitude,
-    updatedAt: new Date().toISOString(),
-  };
+  const client = buildJamazonCloudClient(jamazonSelected);
   const ok = await saveCloudClient(client, false);
   if (ok) {
     clients.unshift(client);
     persist({ statusText: 'Nube', skipRender: true });
+    $('jzCloudBtn').disabled = true;
     showMessage('Guardado en nube', 'Cliente Jamazon guardado en Supabase con ubicación GPS.');
   } else {
-    showMessage('No se pudo guardar', 'Revisa conexión o Supabase. El cliente no se exportó.');
+    jamazonPendingCloud.push(client);
+    persistJamazonPendingCloud();
+    renderJamazonSummary();
+    showMessage('Guardado pendiente', 'No hay conexión o Supabase falló. Dejé la operación pendiente para exportarla cuando vuelva la conexión.');
   }
+}
+function buildJamazonCloudClient(row) {
+  const identity = row.telefono || row.numero || row.id_excel || 'jamazon';
+  const description = [
+    row.descripcion,
+    `Tel: ${row.telefono || '-'}`,
+    `Número: ${row.numero || '-'}`,
+    `Factura/ID: ${row.id_excel || '-'}`,
+    `Municipio: ${row.municipio || '-'}`,
+    `Dirección: ${row.direccion || '-'}`,
+    `Peso: ${row.peso || '-'}`,
+    `Fuente: Jamazon Excel / MessPro`,
+  ].filter(Boolean).join('\n');
+  return {
+    id: crypto.randomUUID(),
+    fullName: row.nombre || `Cliente ${identity}`,
+    identity,
+    description,
+    latitude: Number(row.latitud ?? jamazonGps?.latitude),
+    longitude: Number(row.longitud ?? jamazonGps?.longitude),
+    updatedAt: new Date().toISOString(),
+  };
+}
+async function flushJamazonPendingCloud() {
+  if (!jamazonPendingCloud.length || !cloudReady || !navigator.onLine) return;
+  const remaining = [];
+  for (const client of jamazonPendingCloud) {
+    const ok = await saveCloudClient(client, false);
+    if (ok) clients.unshift(client);
+    else remaining.push(client);
+  }
+  jamazonPendingCloud = remaining;
+  persistJamazonPendingCloud();
+  persist({ statusText: remaining.length ? 'Pendiente' : 'Nube', skipRender: true });
+  renderJamazonSummary();
 }
 function onlyDigits(value) {
   return String(value || '').replace(/\D/g, '');
