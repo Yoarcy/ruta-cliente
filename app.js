@@ -545,14 +545,14 @@ function searchJamazonRows(query) {
   const partial = [];
   for (let i = jamazonRows.length - 1; i >= 0; i--) {
     const row = jamazonRows[i];
-    // No buscar por factura/id_excel: crea conflicto con la primera columna número.
-    const values = [row.numero, row.nombre, row.telefono, row.direccion, row.municipio].map((v) => String(v || ''));
-    const norms = values.map(normalize);
-    const digits = [row.numero, row.telefono].map(onlyDigits);
-    const isExact = values.some((v) => v && v.toLowerCase() === q.toLowerCase()) || norms[1] === qNorm;
-    const isPartial = norms.some((v) => v.includes(qNorm))
-      || norms.some((v) => v.replace(/\s+/g, '').includes(qCompact))
-      || (qDigits.length >= 3 && digits.some((d) => d && (d.endsWith(qDigits) || qDigits.endsWith(d) || sameLastDigits(d, qDigits, 8))));
+    // Buscar solo por número (primera columna) y nombre. No factura, teléfono, dirección ni municipio.
+    const numero = String(row.numero || '');
+    const nombre = String(row.nombre || '');
+    const numeroNorm = normalize(numero);
+    const nombreNorm = normalize(nombre);
+    const isExact = (!!numero && numero.toLowerCase() === q.toLowerCase()) || (!!nombreNorm && nombreNorm === qNorm);
+    const isPartial = (!!qNorm && (numeroNorm.includes(qNorm) || nombreNorm.includes(qNorm)))
+      || (!!qCompact && (numeroNorm.replace(/\s+/g, '').includes(qCompact) || nombreNorm.replace(/\s+/g, '').includes(qCompact)));
     if (isExact) exact.push(row);
     else if (isPartial) partial.push(row);
   }

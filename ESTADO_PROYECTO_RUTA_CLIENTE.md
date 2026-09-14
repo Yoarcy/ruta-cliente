@@ -1266,3 +1266,30 @@ SHA256:
 ```text
 e6027793d6fe8c1e44b19a0b68fbf67e9771a6d4cb73b416b9f0418d17859792
 ```
+
+## 35. Jamazon búsqueda solo por número y nombre - 2026-09-13
+
+Yoa corrigió que la búsqueda del bloque Jamazon debe ser únicamente por:
+
+- número / primera columna,
+- nombre.
+
+Se eliminaron como criterios de búsqueda:
+
+- factura/ID,
+- teléfono,
+- dirección,
+- municipio,
+- últimos dígitos.
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v18-jamazon-search-number-name.apk
+```
+
+SHA256:
+
+```text
+b7c69e0d73deafaba7fe590928679bc28382e580b41d2b1fe836812c16741b80
+```
