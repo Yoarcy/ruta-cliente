@@ -1450,3 +1450,36 @@ Verificación técnica:
 - `assembleRelease` correcto desde `gradlew.bat` de Windows.
 - APK contiene `index.html` apuntando a `v=23-jamazon-v21-select-hide`.
 - APK contiene la corrección `box.hidden = true` al seleccionar cliente.
+
+
+## 41. Corrección real búsqueda Jamazon v24 - 2026-09-14
+
+Yoa probó v23 y reportó que seguía sin hacer la búsqueda. Revisión real encontró el fallo: al volver a base v21, `renderJamazonMatches()` llamaba a `searchJamazonRows(query)`, pero esa función no existía en `app.js`, causando error JavaScript al escribir en el buscador.
+
+Corrección v24:
+
+- Se agregó `searchJamazonRows(query)` buscando por número/primera columna y nombre.
+- `renderJamazonMatches()` fuerza `jamazonMatches.hidden = false` al renderizar resultados, para que después de seleccionar un cliente el cuadro superior pueda volver a aparecer cuando se haga una nueva búsqueda.
+- Se mantiene la corrección anterior: al seleccionar cliente, el cuadro superior se oculta y queda el cuadro inferior operativo.
+- Cache/version actualizado a `v24-jamazon-search-fixed`.
+
+Prueba automática con Excel real `/mnt/d/!!turboneta/z Jamazon/0909.xlsx`:
+
+- `TAB0709261001-0` encontró 1 resultado.
+- `1001` encontró 1 resultado.
+- `yanays` encontró 1 resultado.
+- `3` encontró 5 resultados.
+- Al seleccionar cliente: resultados ocultos y cuadro seleccionado visible.
+- Al buscar de nuevo: resultados vuelven a mostrarse.
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v24-jamazon-search-fixed.apk
+```
+
+SHA256:
+
+```text
+adea56257f2f5f2574fc6c33180585203197c472fe08066840217a936d132666
+```

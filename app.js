@@ -523,6 +523,7 @@ function formatJamazonWeight(value) {
 function renderJamazonMatches() {
   const box = $('jamazonMatches');
   if (!box) return;
+  box.hidden = false;
   const query = $('jamazonSearch').value.trim();
   if (!jamazonRows.length) {
     box.innerHTML = emptyState('Importa primero el Excel del día.');
@@ -538,6 +539,28 @@ function renderJamazonMatches() {
     return;
   }
   box.innerHTML = matches.map((row) => renderJamazonCard(row, false)).join('');
+}
+function searchJamazonRows(query) {
+  const q = String(query || '').trim();
+  const qNorm = normalize(q);
+  const qCompact = qNorm.replace(/\s+/g, '');
+  const exact = [];
+  const partial = [];
+  for (const row of jamazonRows) {
+    // Buscar solo por número/primera columna y nombre, como pidió Yoa.
+    const numero = String(row.numero || '');
+    const nombre = String(row.nombre || '');
+    const numeroNorm = normalize(numero);
+    const nombreNorm = normalize(nombre);
+    const numeroCompact = numeroNorm.replace(/\s+/g, '');
+    const nombreCompact = nombreNorm.replace(/\s+/g, '');
+    const isExact = (!!numero && numero.toLowerCase() === q.toLowerCase()) || (!!nombreNorm && nombreNorm === qNorm);
+    const isPartial = (!!qNorm && (numeroNorm.includes(qNorm) || nombreNorm.includes(qNorm)))
+      || (!!qCompact && (numeroCompact.includes(qCompact) || nombreCompact.includes(qCompact)));
+    if (isExact) exact.push(row);
+    else if (isPartial) partial.push(row);
+  }
+  return exact.concat(partial);
 }
 function renderJamazonCard(row, selected) {
   const index = jamazonRows.indexOf(row);
