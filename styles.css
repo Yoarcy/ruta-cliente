@@ -510,3 +510,50 @@ button:disabled {
   margin-bottom: 10px;
   color: #eaf8ff;
 }
+
+/* v21: Jamazon limpio */
+.excel-data-menu {
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 15px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(150,170,255,.14);
+}
+.excel-data-menu summary,
+.jamazon-message-box summary {
+  cursor: pointer;
+  font-weight: 900;
+  color: #eaf8ff;
+  list-style: none;
+}
+.excel-data-menu summary::-webkit-details-marker,
+.jamazon-message-box summary::-webkit-details-marker { display: none; }
+.excel-data-menu summary::after,
+.jamazon-message-box summary::after {
+  content: "▾";
+  float: right;
+  color: var(--blue);
+}
+.excel-data-menu:not([open]) summary::after,
+.jamazon-message-box:not([open]) summary::after { content: "▸"; }
+.excel-data-menu pre {
+  margin: 10px 0 0;
+  white-space: pre-wrap;
+  color: var(--muted);
+  font: inherit;
+  font-size: .83rem;
+}
+.jamazon-message-box {
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(125, 211, 252, .18);
+}
+.jamazon-message-box[open] summary { margin-bottom: 10px; }
+.jamazon-match.selected {
+  border-color: rgba(53,217,255,.55);
+  box-shadow: 0 20px 45px rgba(2,6,23,.42), 0 0 0 1px rgba(53,217,255,.22), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.card-actions { margin-top: 12px; }
+.card-icon-actions { margin-top: 10px; }

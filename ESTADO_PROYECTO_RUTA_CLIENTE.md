@@ -1359,3 +1359,31 @@ SHA256:
 ```text
 c2308666a5c2075e0ae1dbdb8f334ec0e870b542311e4ca049653231a07268ac
 ```
+
+
+## 38. Jamazon UI limpia sin duplicar cliente v21 - 2026-09-13
+
+Correcciones solicitadas por Yoa:
+
+- Se quitó el cuadro de datos/resumen del Excel del área principal de trabajo.
+- El resumen del Excel actual se movió al menú de tres puntos bajo “Datos del Excel actual”.
+- El Excel cargado sigue persistiendo en localStorage y no se pierde al cerrar la app; solo cambia si Yoa importa otro Excel.
+- “Mensajes” pasó a llamarse “Mensaje global”.
+- Mensaje global ahora es contraíble/desplegable tocando el título.
+- Se eliminó la tarjeta duplicada inferior del cliente seleccionado.
+- La tarjeta de resultado debajo de Mensaje global ahora es la única tarjeta operativa.
+- Los botones Llamar, Mensaje, Capturar ubicación y Nube están en esa misma tarjeta.
+- Al cambiar el número/nombre buscado se limpia el cliente seleccionado anterior para que no quede pegado.
+- Al seleccionar uno entre varios nombres, se ocultan los demás y queda solo el elegido.
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v21-jamazon-clean-workspace.apk
+```
+
+SHA256:
+
+```text
+8004b5e5b0c1ef96c79cd16bd108166e53b52225ffa0e4b7ecdfaeb3521dce97
+```
