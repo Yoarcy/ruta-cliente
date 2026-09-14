@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111827" />
   <title>Ruta Cliente</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=19-cloud-phone-description" />
+  <link rel="stylesheet" href="styles.css?v=20-jamazon-number-message" />
 </head>
 <body>
   <div class="app-shell">
@@ -80,6 +80,16 @@
           <label>Buscar número o nombre
             <input id="jamazonSearch" placeholder="Ej: número o nombre..." autocomplete="off" />
           </label>
+
+          <div class="jamazon-message-box">
+            <strong>Mensajes</strong>
+            <label>Texto del mensaje
+              <textarea id="jzMessageText" rows="3" placeholder="Escribe el mensaje para el cliente seleccionado o para todos"></textarea>
+            </label>
+            <label class="check-row"><input id="jzMessageAll" type="checkbox" /> Enviar mensaje a todos los teléfonos cargados</label>
+            <button id="jzSendMessageBtn" class="neon-btn" type="button">Enviar / preparar mensaje</button>
+          </div>
+
           <div id="jamazonMatches" class="results compact-results"></div>
         </div>
 
@@ -99,12 +109,6 @@
             <button id="jzCallBtn" class="ghost" type="button">Llamar</button>
             <button id="jzSmsBtn" class="ghost" type="button">Mensaje</button>
           </div>
-
-          <label>Mensaje rápido
-            <textarea id="jzMessageText" rows="3" placeholder="Escribe el mensaje para este cliente o para todos"></textarea>
-          </label>
-          <label class="check-row"><input id="jzMessageAll" type="checkbox" /> Enviar mensaje a todos los clientes cargados</label>
-          <button id="jzSendMessageBtn" class="neon-btn" type="button">Preparar mensaje</button>
 
           <div class="jamazon-icon-actions">
             <button id="jzGpsBtn" class="icon-action-btn mapsme-action" type="button" aria-label="Capturar ubicación" title="Capturar ubicación">
@@ -168,6 +172,6 @@
   </dialog>
 
   <script src="vendor/xlsx.full.min.js"></script>
-  <script src="app.js?v=19-cloud-phone-description"></script>
+  <script src="app.js?v=20-jamazon-number-message"></script>
 </body>
 </html>

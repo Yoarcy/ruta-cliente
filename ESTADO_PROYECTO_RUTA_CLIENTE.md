@@ -1335,3 +1335,27 @@ SHA256:
 ```text
 c5712339f769942a4129b1399cfd9286ab5b1ee2bde858b48348585f779361d5
 ```
+
+## 37. Jamazon búsqueda por primera columna y mensajes visibles v20 - 2026-09-13
+
+Correcciones por prueba de Yoa:
+
+- El importador ahora fuerza la regla real del Excel Jamazon:
+  - columna 1 = número,
+  - columna 2 = factura.
+- La búsqueda sigue siendo solo por número y nombre.
+- Buscar un número corto como 3 debe encontrar coincidencias si existe en la primera columna.
+- El bloque de mensajes ahora queda visible dentro del panel Jamazon, no solo dentro del cliente seleccionado.
+- Se mantiene mensaje individual y mensaje masivo.
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v20-jamazon-number-message.apk
+```
+
+SHA256:
+
+```text
+c2308666a5c2075e0ae1dbdb8f334ec0e870b542311e4ca049653231a07268ac
+```

@@ -495,3 +495,18 @@ button:disabled {
   opacity: .38;
   filter: grayscale(.7);
 }
+
+/* v20: bloque de mensajes visible */
+.jamazon-message-box {
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.055);
+  border: 1px solid rgba(125, 211, 252, .18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+.jamazon-message-box > strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #eaf8ff;
+}

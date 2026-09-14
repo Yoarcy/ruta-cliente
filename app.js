@@ -388,7 +388,7 @@ function initJamazonModule() {
   });
   $('jzCallBtn').addEventListener('click', callJamazonClient);
   $('jzSmsBtn').addEventListener('click', smsJamazonClient);
-  $('jzSendMessageBtn').addEventListener('click', prepareJamazonMessage);
+  $('jzSendMessageBtn')?.addEventListener('click', prepareJamazonMessage);
   $('jzGpsBtn').addEventListener('click', captureJamazonGps);
   $('jzCloudBtn').addEventListener('click', saveJamazonToCloud);
   renderJamazonSummary();
@@ -438,9 +438,12 @@ function parseJamazonRows(rows, sourceName) {
   let headers = [];
   for (let i = 0; i < Math.min(rows.length, 25); i++) {
     const normalized = rows[i].map(normalizeJamazonHeader);
-    if (normalized.includes('numero') || normalized.includes('telefono') || normalized.includes('nombre')) {
+    if (normalized.includes('numero') || normalized.includes('telefono') || normalized.includes('nombre') || normalized.includes('id_excel')) {
       headerIndex = i;
       headers = normalized;
+      // Regla fija de Yoa/Jamazon: primera columna = número, segunda columna = factura.
+      headers[0] = 'numero';
+      if (headers.length > 1) headers[1] = 'id_excel';
       break;
     }
   }
@@ -553,9 +556,10 @@ function searchJamazonRows(query) {
     const nombre = String(row.nombre || '');
     const numeroNorm = normalize(numero);
     const nombreNorm = normalize(nombre);
+    const numeroCompact = numeroNorm.replace(/\s+/g, '');
     const isExact = (!!numero && numero.toLowerCase() === q.toLowerCase()) || (!!nombreNorm && nombreNorm === qNorm);
     const isPartial = (!!qNorm && (numeroNorm.includes(qNorm) || nombreNorm.includes(qNorm)))
-      || (!!qCompact && (numeroNorm.replace(/\s+/g, '').includes(qCompact) || nombreNorm.replace(/\s+/g, '').includes(qCompact)));
+      || (!!qCompact && (numeroCompact.includes(qCompact) || nombreNorm.replace(/\s+/g, '').includes(qCompact)));
     if (isExact) exact.push(row);
     else if (isPartial) partial.push(row);
   }
@@ -571,8 +575,8 @@ function selectJamazonRow(index) {
   $('jzAddress').textContent = `Municipio: ${jamazonSelected.municipio || '-'}\nDirección: ${jamazonSelected.direccion || '-'}`;
   $('jzPhone').textContent = `Teléfono: ${jamazonSelected.telefono || '-'}`;
   $('jzWeight').textContent = `Peso: ${jamazonSelected.peso || '-'}`;
-  $('jzMessageText').value = '';
-  $('jzMessageAll').checked = false;
+  if ($('jzMessageText')) $('jzMessageText').value = '';
+  if ($('jzMessageAll')) $('jzMessageAll').checked = false;
   $('jzCloudBtn').disabled = true;
   $('jzGpsStatus').textContent = 'Cliente seleccionado. Captura GPS antes de guardar en nube.';
   $('jamazonSelected').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -587,9 +591,9 @@ function smsJamazonClient() {
   window.location.href = `sms:${encodeURIComponent(jamazonSelected.telefono)}${body ? `?body=${encodeURIComponent(body)}` : ''}`;
 }
 function prepareJamazonMessage() {
-  const text = $('jzMessageText').value.trim();
+  const text = $('jzMessageText')?.value.trim() || '';
   if (!text) return showMessage('Mensaje vacío', 'Escribe el mensaje que quieres enviar.');
-  if ($('jzMessageAll').checked) {
+  if ($('jzMessageAll')?.checked) {
     const phones = [...new Set(jamazonRows.map((row) => row.telefono).filter(Boolean))];
     if (!phones.length) return showMessage('Sin teléfonos', 'No hay teléfonos en el Excel cargado.');
     const first = phones[0];
