@@ -1234,7 +1234,7 @@ Yoa revisó la versión web de Jamazon dentro de Ruta Cliente y pidió correccio
 
 Cambios realizados:
 
-- Se eliminó el botón y bloque  de la página principal. Ese flujo ahora se hará desde Jamazon Call.
+- Se eliminó el botón y bloque `Recopilar información` de la página principal. Ese flujo ahora se hará desde Jamazon Call.
 - La búsqueda Jamazon ya NO busca por factura/ID para evitar conflicto con la primera columna del Excel.
 - La búsqueda queda por:
   - número/primera columna,
