@@ -1387,3 +1387,33 @@ SHA256:
 ```text
 8004b5e5b0c1ef96c79cd16bd108166e53b52225ffa0e4b7ecdfaeb3521dce97
 ```
+
+
+## 39. Restaurar flujo seleccionado Jamazon v22 - 2026-09-13
+
+Yoa reportó que v21 rompió la búsqueda y aclaró el flujo correcto:
+
+- La lista superior muestra coincidencias por número/nombre.
+- Al tocar un cliente, la lista de coincidencias debe limpiarse completa.
+- Debe quedar solo el segundo cuadro con los datos del cliente y los botones operativos.
+- Ese segundo cuadro tiene Llamar, Mensaje, Capturar ubicación y Subir a nube.
+- Al escribir otra búsqueda, se oculta el segundo cuadro anterior para evitar cliente pegado.
+
+Se restauró ese flujo y se mantuvieron los cambios útiles previos:
+
+- resumen del Excel en menú de tres puntos,
+- Mensaje global contraíble,
+- Excel persistente hasta importar otro,
+- búsqueda solo por número de primera columna y nombre.
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v22-jamazon-selected-flow.apk
+```
+
+SHA256:
+
+```text
+9f556a932de5b1012a24671cc620a0562fa9eef32181387c5e6479b3c2d4ab4e
+```
