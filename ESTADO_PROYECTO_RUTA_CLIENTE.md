@@ -1293,3 +1293,45 @@ SHA256:
 ```text
 b7c69e0d73deafaba7fe590928679bc28382e580b41d2b1fe836812c16741b80
 ```
+
+
+## 36. Campos mínimos nube y descripción opcional v19 - 2026-09-13
+
+Yoa definió que en la nube solo se necesitan estos campos:
+
+- id
+- nombre_completo
+- telefono
+- descripcion
+- latitud
+- longitud
+
+Cambios realizados:
+
+- La app ahora envía a Supabase `telefono` en lugar de `identidad`.
+- Ya no envía `actualizado_en` desde la app.
+- Para Jamazon, la nube guarda únicamente:
+  - nombre del cliente,
+  - teléfono,
+  - descripción opcional,
+  - latitud,
+  - longitud.
+- El botón nube dentro del cliente abre primero un popup para escribir descripción opcional.
+- Si la descripción queda vacía, se sube igual.
+- Se creó SQL de apoyo para Supabase:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\supabase_clientes_campos_minimos_v19.sql
+```
+
+APK generado:
+
+```text
+D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v19-cloud-phone-description.apk
+```
+
+SHA256:
+
+```text
+c5712339f769942a4129b1399cfd9286ab5b1ee2bde858b48348585f779361d5
+```

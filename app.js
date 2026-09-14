@@ -28,6 +28,8 @@ $('dialogAction')?.addEventListener('click', () => {
 });
 $('topMenuBtn')?.addEventListener('click', () => $('topMenuDialog').showModal());
 $('topMenuClose')?.addEventListener('click', () => $('topMenuDialog').close());
+$('cloudDescriptionCancel')?.addEventListener('click', () => $('cloudDescriptionDialog').close());
+$('cloudDescriptionSave')?.addEventListener('click', uploadJamazonToCloudAfterDescription);
 
 refreshStats();
 renderResults();
@@ -128,6 +130,7 @@ async function saveClient(event) {
     id,
     fullName: $('fullName').value.trim(),
     identity: $('identity').value.trim(),
+    phone: $('identity').value.trim(),
     description: $('description').value.trim(),
     latitude: lat,
     longitude: lon,
@@ -208,7 +211,7 @@ function renderResults() {
       <div class="result-top">
         <div>
           <h3>${escapeHtml(client.fullName)}</h3>
-          <small>Identidad: ${escapeHtml(client.identity)}</small>
+          <small>Teléfono: ${escapeHtml(client.phone || client.identity || '-')}</small>
         </div>
         <span class="badge">GPS</span>
       </div>
@@ -273,18 +276,18 @@ function toDbClient(client) {
   return {
     id: client.id,
     nombre_completo: client.fullName,
-    identidad: client.identity,
+    telefono: client.phone || client.identity || '',
     descripcion: client.description || '',
     latitud: client.latitude,
     longitud: client.longitude,
-    actualizado_en: client.updatedAt || new Date().toISOString(),
   };
 }
 function fromDbClient(row) {
   return {
     id: row.id,
     fullName: row.nombre_completo,
-    identity: row.identidad,
+    identity: row.telefono || row.identidad || '',
+    phone: row.telefono || row.identidad || '',
     description: row.descripcion || '',
     latitude: row.latitud,
     longitude: row.longitud,
@@ -316,7 +319,7 @@ async function searchCloudClients(query) {
   if (!cloudReady) return null;
   try {
     const safeQuery = encodeURIComponent(`*${query.replace(/[,*()]/g, ' ')}*`);
-    const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&nombre_completo=ilike.${safeQuery}&order=actualizado_en.desc&limit=20`;
+    const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&nombre_completo=ilike.${safeQuery}&order=nombre_completo.asc&limit=20`;
     const response = await fetch(url, { headers: supabaseHeaders() });
     if (!response.ok) throw new Error(await response.text());
     refreshStats('Nube');
@@ -568,7 +571,6 @@ function selectJamazonRow(index) {
   $('jzAddress').textContent = `Municipio: ${jamazonSelected.municipio || '-'}\nDirección: ${jamazonSelected.direccion || '-'}`;
   $('jzPhone').textContent = `Teléfono: ${jamazonSelected.telefono || '-'}`;
   $('jzWeight').textContent = `Peso: ${jamazonSelected.peso || '-'}`;
-  $('jzDescription').value = jamazonSelected.descripcion || '';
   $('jzMessageText').value = '';
   $('jzMessageAll').checked = false;
   $('jzCloudBtn').disabled = true;
@@ -625,7 +627,6 @@ function captureJamazonGps() {
       if (jamazonSelected) {
         jamazonSelected.latitud = jamazonGps.latitude;
         jamazonSelected.longitud = jamazonGps.longitude;
-        jamazonSelected.descripcion = $('jzDescription').value.trim();
         persistJamazonRows();
       }
       $('jzCloudBtn').disabled = false;
@@ -646,15 +647,22 @@ function captureJamazonGps() {
 async function saveJamazonToCloud() {
   if (!jamazonSelected) return showMessage('Sin cliente', 'Selecciona primero un cliente del Excel.');
   if (!jamazonGps && !(jamazonSelected.latitud && jamazonSelected.longitud)) return showMessage('Falta GPS', 'Captura primero la ubicación actual.');
-  jamazonSelected.descripcion = $('jzDescription').value.trim();
+  $('cloudDescriptionText').value = jamazonSelected.descripcion || '';
+  $('cloudDescriptionDialog').showModal();
+}
+async function uploadJamazonToCloudAfterDescription() {
+  if (!jamazonSelected) return $('cloudDescriptionDialog').close();
+  const description = $('cloudDescriptionText').value.trim();
+  jamazonSelected.descripcion = description;
   persistJamazonRows();
+  $('cloudDescriptionDialog').close();
   const client = buildJamazonCloudClient(jamazonSelected);
   const ok = await saveCloudClient(client, false);
   if (ok) {
     clients.unshift(client);
     persist({ statusText: 'Nube', skipRender: true });
     $('jzCloudBtn').disabled = true;
-    showMessage('Guardado en nube', 'Cliente Jamazon guardado en Supabase con ubicación GPS.');
+    showMessage('Guardado en nube', 'Cliente guardado en Supabase.');
   } else {
     jamazonPendingCloud.push(client);
     persistJamazonPendingCloud();
@@ -663,22 +671,13 @@ async function saveJamazonToCloud() {
   }
 }
 function buildJamazonCloudClient(row) {
-  const identity = row.telefono || row.numero || row.id_excel || 'jamazon';
-  const description = [
-    row.descripcion,
-    `Tel: ${row.telefono || '-'}`,
-    `Número: ${row.numero || '-'}`,
-    `Factura/ID: ${row.id_excel || '-'}`,
-    `Municipio: ${row.municipio || '-'}`,
-    `Dirección: ${row.direccion || '-'}`,
-    `Peso: ${row.peso || '-'}`,
-    `Fuente: Jamazon Excel / MessPro`,
-  ].filter(Boolean).join('\n');
+  const phone = row.telefono || '';
   return {
     id: crypto.randomUUID(),
-    fullName: row.nombre || `Cliente ${identity}`,
-    identity,
-    description,
+    fullName: row.nombre || `Cliente ${row.numero || phone || 'Jamazon'}`,
+    identity: phone,
+    phone,
+    description: row.descripcion || '',
     latitude: Number(row.latitud ?? jamazonGps?.latitude),
     longitude: Number(row.longitud ?? jamazonGps?.longitude),
     updatedAt: new Date().toISOString(),

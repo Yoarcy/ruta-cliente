@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111827" />
   <title>Ruta Cliente</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=18-jamazon-search-number-name" />
+  <link rel="stylesheet" href="styles.css?v=19-cloud-phone-description" />
 </head>
 <body>
   <div class="app-shell">
@@ -95,10 +95,6 @@
           <p id="jzPhone" class="hint"></p>
           <p id="jzWeight" class="hint"></p>
 
-          <label>Descripción / referencia del mensajero
-            <textarea id="jzDescription" rows="3" placeholder="Ej: casa azul, preguntar por... "></textarea>
-          </label>
-
           <div class="jamazon-actions">
             <button id="jzCallBtn" class="ghost" type="button">Llamar</button>
             <button id="jzSmsBtn" class="ghost" type="button">Mensaje</button>
@@ -144,6 +140,18 @@
     </div>
   </dialog>
 
+  <dialog id="cloudDescriptionDialog">
+    <form method="dialog" class="dialog-card">
+      <h3>Descripción del cliente</h3>
+      <p class="hint">Opcional. Si no hace falta, déjala vacía.</p>
+      <textarea id="cloudDescriptionText" rows="4" placeholder="Ej: casa azul, llamar al llegar"></textarea>
+      <div class="dialog-actions">
+        <button id="cloudDescriptionCancel" class="ghost" value="cancel" type="button">Cancelar</button>
+        <button id="cloudDescriptionSave" class="primary-btn" value="save" type="button">Subir a nube</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="topMenuDialog" class="sheet-dialog">
     <div class="sheet-card">
       <div class="sheet-head">
@@ -160,6 +168,6 @@
   </dialog>
 
   <script src="vendor/xlsx.full.min.js"></script>
-  <script src="app.js?v=18-jamazon-search-number-name"></script>
+  <script src="app.js?v=19-cloud-phone-description"></script>
 </body>
 </html>
