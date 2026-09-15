@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111827" />
   <title>Ruta Cliente</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=28-multi-excel-town-filter" />
+  <link rel="stylesheet" href="styles.css?v=29-town-autocomplete" />
 </head>
 <body>
   <div class="app-shell">
@@ -77,12 +77,92 @@
 
           <div class="jamazon-filter-grid">
             <label>Municipio
-              <input id="jamazonTownFilter" placeholder="Ej: Bauta, Mariel..." autocomplete="off" />
+              <input id="jamazonTownFilter" list="municipiosList" placeholder="Municipios elegidos..." autocomplete="off" />
+              <select id="jamazonTownSelect" aria-label="Agregar municipio">
+                <option value="">Agregar municipio...</option>
+                <option value="Arroyo Naranjo">Arroyo Naranjo</option>
+                <option value="Boyeros">Boyeros</option>
+                <option value="Centro Habana">Centro Habana</option>
+                <option value="Cerro">Cerro</option>
+                <option value="Cotorro">Cotorro</option>
+                <option value="Diez de Octubre">Diez de Octubre</option>
+                <option value="Guanabacoa">Guanabacoa</option>
+                <option value="Habana del Este">Habana del Este</option>
+                <option value="Habana Vieja">Habana Vieja</option>
+                <option value="La Lisa">La Lisa</option>
+                <option value="Marianao">Marianao</option>
+                <option value="Playa">Playa</option>
+                <option value="Plaza de la Revolución">Plaza de la Revolución</option>
+                <option value="Regla">Regla</option>
+                <option value="San Miguel del Padrón">San Miguel del Padrón</option>
+                <option value="Alquízar">Alquízar</option>
+                <option value="Artemisa">Artemisa</option>
+                <option value="Bahía Honda">Bahía Honda</option>
+                <option value="Bauta">Bauta</option>
+                <option value="Caimito">Caimito</option>
+                <option value="Candelaria">Candelaria</option>
+                <option value="Guanajay">Guanajay</option>
+                <option value="Güira de Melena">Güira de Melena</option>
+                <option value="Mariel">Mariel</option>
+                <option value="San Antonio de los Baños">San Antonio de los Baños</option>
+                <option value="San Cristóbal">San Cristóbal</option>
+                <option value="Batabanó">Batabanó</option>
+                <option value="Bejucal">Bejucal</option>
+                <option value="Güines">Güines</option>
+                <option value="Jaruco">Jaruco</option>
+                <option value="Madruga">Madruga</option>
+                <option value="Melena del Sur">Melena del Sur</option>
+                <option value="Nueva Paz">Nueva Paz</option>
+                <option value="Quivicán">Quivicán</option>
+                <option value="San José de las Lajas">San José de las Lajas</option>
+                <option value="San Nicolás">San Nicolás</option>
+                <option value="Santa Cruz del Norte">Santa Cruz del Norte</option>
+              </select>
             </label>
             <label>Buscar
               <input id="jamazonSearch" placeholder="Nombre o factura..." autocomplete="off" />
             </label>
           </div>
+          <datalist id="municipiosList">
+            <option value="Arroyo Naranjo"></option>
+            <option value="Boyeros"></option>
+            <option value="Centro Habana"></option>
+            <option value="Cerro"></option>
+            <option value="Cotorro"></option>
+            <option value="Diez de Octubre"></option>
+            <option value="Guanabacoa"></option>
+            <option value="Habana del Este"></option>
+            <option value="Habana Vieja"></option>
+            <option value="La Lisa"></option>
+            <option value="Marianao"></option>
+            <option value="Playa"></option>
+            <option value="Plaza de la Revolución"></option>
+            <option value="Regla"></option>
+            <option value="San Miguel del Padrón"></option>
+            <option value="Alquízar"></option>
+            <option value="Artemisa"></option>
+            <option value="Bahía Honda"></option>
+            <option value="Bauta"></option>
+            <option value="Caimito"></option>
+            <option value="Candelaria"></option>
+            <option value="Guanajay"></option>
+            <option value="Güira de Melena"></option>
+            <option value="Mariel"></option>
+            <option value="San Antonio de los Baños"></option>
+            <option value="San Cristóbal"></option>
+            <option value="Batabanó"></option>
+            <option value="Bejucal"></option>
+            <option value="Güines"></option>
+            <option value="Jaruco"></option>
+            <option value="Madruga"></option>
+            <option value="Melena del Sur"></option>
+            <option value="Nueva Paz"></option>
+            <option value="Quivicán"></option>
+            <option value="San José de las Lajas"></option>
+            <option value="San Nicolás"></option>
+            <option value="Santa Cruz del Norte"></option>
+          </datalist>
+
 
           <details class="jamazon-message-box">
             <summary>Mensaje global</summary>
@@ -179,6 +259,6 @@
   </dialog>
 
   <script src="vendor/xlsx.full.min.js"></script>
-  <script src="app.js?v=28-multi-excel-town-filter"></script>
+  <script src="app.js?v=29-town-autocomplete"></script>
 </body>
 </html>

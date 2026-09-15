@@ -385,7 +385,9 @@ function initJamazonModule() {
   if (!$('jamazonExcel')) return;
   $('jamazonExcel').addEventListener('change', importJamazonExcel);
   $('jamazonSearch').addEventListener('input', scheduleJamazonSearch);
-  $('jamazonTownFilter')?.addEventListener('input', scheduleJamazonSearch);
+  $('jamazonTownFilter')?.addEventListener('input', handleJamazonTownInput);
+  $('jamazonTownFilter')?.addEventListener('change', handleJamazonTownInput);
+  $('jamazonTownSelect')?.addEventListener('change', handleJamazonTownSelect);
   $('jamazonMatches')?.addEventListener('click', handleJamazonCardClick);
   $('jzCallBtn')?.addEventListener('click', callJamazonClient);
   $('jzSmsBtn')?.addEventListener('click', smsJamazonClient);
@@ -399,6 +401,35 @@ function initJamazonModule() {
   window.addEventListener('focus', continueJamazonSmsQueue);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) continueJamazonSmsQueue(); });
   flushJamazonPendingCloud();
+}
+
+const JAMAZON_MUNICIPIOS = [
+  'Arroyo Naranjo', 'Boyeros', 'Centro Habana', 'Cerro', 'Cotorro', 'Diez de Octubre', 'Guanabacoa', 'Habana del Este', 'Habana Vieja', 'La Lisa', 'Marianao', 'Playa', 'Plaza de la Revolución', 'Regla', 'San Miguel del Padrón',
+  'Alquízar', 'Artemisa', 'Bahía Honda', 'Bauta', 'Caimito', 'Candelaria', 'Guanajay', 'Güira de Melena', 'Mariel', 'San Antonio de los Baños', 'San Cristóbal',
+  'Batabanó', 'Bejucal', 'Güines', 'Jaruco', 'Madruga', 'Melena del Sur', 'Nueva Paz', 'Quivicán', 'San José de las Lajas', 'San Nicolás', 'Santa Cruz del Norte'
+];
+function handleJamazonTownSelect(event) {
+  const town = event.target.value;
+  if (!town) return;
+  const input = $('jamazonTownFilter');
+  const current = input.value.split(/[;,]/).map((item) => item.trim()).filter(Boolean);
+  if (!current.some((item) => normalize(item) === normalize(town))) current.push(town);
+  input.value = current.join('; ') + '; ';
+  event.target.value = '';
+  scheduleJamazonSearch();
+}
+function handleJamazonTownInput(event) {
+  const input = event.target;
+  const value = input.value;
+  const parts = value.split(/[;,]/);
+  const last = (parts.pop() || '').trim();
+  const exact = JAMAZON_MUNICIPIOS.find((town) => normalize(town) === normalize(last));
+  if (exact && !/[;,]\s*$/.test(value)) {
+    const previous = parts.map((item) => item.trim()).filter(Boolean);
+    const next = previous.concat(exact).join('; ') + '; ';
+    input.value = next;
+  }
+  scheduleJamazonSearch();
 }
 function scheduleJamazonSearch() {
   jamazonSelected = null;

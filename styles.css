@@ -261,7 +261,7 @@ h1 {
 }
 .glass-card { padding: 16px; }
 label { display: grid; gap: 7px; margin-bottom: 13px; color: #dfe8ff; font-size: .84rem; font-weight: 700; }
-input, textarea {
+input, textarea, select {
   width: 100%;
   border: 1px solid rgba(150,170,255,.20);
   border-radius: 13px;
@@ -272,7 +272,7 @@ input, textarea {
   font: inherit;
   font-size: .92rem;
 }
-input:focus, textarea:focus { border-color: rgba(53,217,255,.75); box-shadow: 0 0 0 4px rgba(53,217,255,.10); }
+input:focus, textarea:focus, select:focus { border-color: rgba(53,217,255,.75); box-shadow: 0 0 0 4px rgba(53,217,255,.10); }
 .coord-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 button { border: 0; font: inherit; font-weight: 800; }
 .primary-btn, .neon-btn, .ghost, .danger-btn { min-height: 45px; padding: 0 15px; border-radius: 13px; cursor: pointer; }
@@ -581,4 +581,10 @@ button:disabled {
 .jamazon-filter-grid label { margin-bottom: 13px; }
 @media (max-width: 360px) {
   .jamazon-filter-grid { grid-template-columns: 1fr; }
+}
+
+#jamazonTownSelect {
+  padding: 10px 12px;
+  min-height: 42px;
+  color: #eaf4ff;
 }
