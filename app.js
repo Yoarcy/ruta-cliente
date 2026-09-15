@@ -384,15 +384,8 @@ initJamazonModule();
 function initJamazonModule() {
   if (!$('jamazonExcel')) return;
   $('jamazonExcel').addEventListener('change', importJamazonExcel);
-  $('jamazonSearch').addEventListener('input', () => {
-    jamazonSelected = null;
-    jamazonGps = null;
-    if ($('jamazonSelected')) $('jamazonSelected').hidden = true;
-    if ($('jamazonMatches')) $('jamazonMatches').hidden = false;
-    $('jzGpsStatus').textContent = 'Selecciona cliente y captura GPS antes de guardar en nube.';
-    clearTimeout(jamazonSearchTimer);
-    jamazonSearchTimer = setTimeout(renderJamazonMatches, 180);
-  });
+  $('jamazonSearch').addEventListener('input', scheduleJamazonSearch);
+  $('jamazonTownFilter')?.addEventListener('input', scheduleJamazonSearch);
   $('jamazonMatches')?.addEventListener('click', handleJamazonCardClick);
   $('jzCallBtn')?.addEventListener('click', callJamazonClient);
   $('jzSmsBtn')?.addEventListener('click', smsJamazonClient);
@@ -406,6 +399,15 @@ function initJamazonModule() {
   window.addEventListener('focus', continueJamazonSmsQueue);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) continueJamazonSmsQueue(); });
   flushJamazonPendingCloud();
+}
+function scheduleJamazonSearch() {
+  jamazonSelected = null;
+  jamazonGps = null;
+  if ($('jamazonSelected')) $('jamazonSelected').hidden = true;
+  if ($('jamazonMatches')) $('jamazonMatches').hidden = false;
+  if ($('jzGpsStatus')) $('jzGpsStatus').textContent = 'Selecciona cliente y captura GPS antes de guardar en nube.';
+  clearTimeout(jamazonSearchTimer);
+  jamazonSearchTimer = setTimeout(renderJamazonMatches, 180);
 }
 function loadJamazonRows() {
   try { return JSON.parse(localStorage.getItem(JAMAZON_STORAGE_KEY)) || []; }
@@ -423,8 +425,10 @@ function renderJamazonFileState() {
   const label = $('jamazonFileName');
   if (!label) return;
   if (jamazonRows.length) {
-    const name = jamazonMeta?.fileName || jamazonRows[0]?.fuente || 'Excel guardado';
-    label.textContent = `${name} · ${jamazonRows.length} órdenes cargadas`;
+    const names = Array.isArray(jamazonMeta?.files) && jamazonMeta.files.length
+      ? jamazonMeta.files.map((file) => file.name).join(', ')
+      : (jamazonMeta?.fileName || jamazonRows[0]?.fuente || 'Excel guardado');
+    label.textContent = `${names} · ${jamazonRows.length} órdenes cargadas`;
   } else {
     label.textContent = 'Ningún Excel cargado';
   }
@@ -445,16 +449,25 @@ function persistJamazonRows() {
   }
 }
 async function importJamazonExcel(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  $('jamazonFileName').textContent = file.name;
+  const files = Array.from(event.target.files || []);
+  if (!files.length) return;
+  $('jamazonFileName').textContent = files.length === 1 ? files[0].name : `${files.length} archivos seleccionados`;
   try {
-    const data = await file.arrayBuffer();
-    const workbook = XLSX.read(data, { type: 'array' });
-    const sheet = workbook.Sheets[workbook.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-    jamazonRows = parseJamazonRows(rows, file.name);
-    jamazonMeta = { fileName: file.name, importedAt: new Date().toISOString(), rows: jamazonRows.length };
+    const importedRows = [];
+    const importedFiles = [];
+    for (const file of files) {
+      const data = await file.arrayBuffer();
+      const workbook = XLSX.read(data, { type: 'array' });
+      for (const sheetName of workbook.SheetNames) {
+        const sheet = workbook.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+        const parsed = parseJamazonRows(rows, files.length > 1 ? `${file.name} / ${sheetName}` : file.name);
+        importedRows.push(...parsed);
+      }
+      importedFiles.push({ name: file.name, importedAt: new Date().toISOString() });
+    }
+    jamazonRows = importedRows;
+    jamazonMeta = { fileName: importedFiles.map((file) => file.name).join(', '), files: importedFiles, importedAt: new Date().toISOString(), rows: jamazonRows.length };
     persistJamazonRows();
     jamazonSelected = null;
     jamazonGps = null;
@@ -463,10 +476,12 @@ async function importJamazonExcel(event) {
     renderJamazonFileState();
     renderJamazonSummary();
     renderJamazonMatches();
-    showMessage('Excel importado', `Se cargaron ${jamazonRows.length} clientes/órdenes desde ${file.name}.`);
+    showMessage('Excel importado', `Se cargaron ${jamazonRows.length} órdenes desde ${files.length} archivo(s).`);
   } catch (error) {
     console.error(error);
     showMessage('Error importando Excel', error.message || 'No pude leer ese archivo.');
+  } finally {
+    event.target.value = '';
   }
 }
 function parseJamazonRows(rows, sourceName) {
@@ -560,14 +575,28 @@ function renderJamazonMatches() {
     box.innerHTML = emptyState('Escribe número o nombre para buscar.');
     return;
   }
-  const matches = searchJamazonRows(query).slice(0, 50);
+  const scopedRows = getJamazonRowsForTownFilter();
+  if (!scopedRows.length) {
+    box.innerHTML = emptyState('No encontré órdenes para ese municipio.');
+    return;
+  }
+  const matches = searchJamazonRows(query, scopedRows).slice(0, 50);
   if (!matches.length) {
-    box.innerHTML = emptyState('No encontré coincidencias en el Excel cargado.');
+    box.innerHTML = emptyState('No encontré coincidencias en el municipio/Excel cargado.');
     return;
   }
   box.innerHTML = matches.map((row) => renderJamazonCard(row, false)).join('');
 }
-function searchJamazonRows(query) {
+function getJamazonRowsForTownFilter() {
+  const raw = $('jamazonTownFilter')?.value || '';
+  const towns = raw.split(/[;,]/).map((item) => normalize(item)).filter(Boolean);
+  if (!towns.length) return jamazonRows;
+  return jamazonRows.filter((row) => {
+    const town = normalize(row.municipio || '');
+    return towns.some((wanted) => town.includes(wanted));
+  });
+}
+function searchJamazonRows(query, rows = jamazonRows) {
   const q = String(query || '').trim();
   const qNorm = normalize(q);
   const qCompact = qNorm.replace(/\s+/g, '');
@@ -579,7 +608,7 @@ function searchJamazonRows(query) {
   const factura4 = [];
   const nameMatches = [];
 
-  for (const row of jamazonRows) {
+  for (const row of rows) {
     const numero = String(row.numero || '');
     const factura = String(row.id_excel || '');
     const nombre = String(row.nombre || '');

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111827" />
   <title>Ruta Cliente</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=27-fixed-header-number-priority" />
+  <link rel="stylesheet" href="styles.css?v=28-multi-excel-town-filter" />
 </head>
 <body>
   <div class="app-shell">
@@ -70,14 +70,19 @@
 
         <div class="glass-card jamazon-panel">
           <div class="jamazon-import-row">
-            <input id="jamazonExcel" class="file-input" type="file" accept=".xlsx,.xls,.csv" />
+            <input id="jamazonExcel" class="file-input" type="file" accept=".xlsx,.xls,.csv" multiple />
             <label for="jamazonExcel" class="primary-btn file-label">Importar Excel</label>
             <span id="jamazonFileName" class="hint">Ningún Excel cargado</span>
           </div>
 
-          <label>Buscar número, nombre o últimos 4 de factura
-            <input id="jamazonSearch" placeholder="Ej: 1001, nombre o número..." autocomplete="off" />
-          </label>
+          <div class="jamazon-filter-grid">
+            <label>Municipio
+              <input id="jamazonTownFilter" placeholder="Ej: Bauta, Mariel..." autocomplete="off" />
+            </label>
+            <label>Buscar
+              <input id="jamazonSearch" placeholder="Nombre o factura..." autocomplete="off" />
+            </label>
+          </div>
 
           <details class="jamazon-message-box">
             <summary>Mensaje global</summary>
@@ -174,6 +179,6 @@
   </dialog>
 
   <script src="vendor/xlsx.full.min.js"></script>
-  <script src="app.js?v=27-fixed-header-number-priority"></script>
+  <script src="app.js?v=28-multi-excel-town-filter"></script>
 </body>
 </html>
