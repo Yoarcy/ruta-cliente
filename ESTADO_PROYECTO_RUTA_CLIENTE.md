@@ -1500,3 +1500,8 @@ Para Ruta Cliente se agregó flujo para compañeros que no organizan la tabla: e
 
 ## Ruta Cliente - selector de municipios v29 - 2026-09-15
 Yoa observó que escribir municipios manualmente podía enredar a sus compañeros. Se agregó selector/autocompletado de municipios para Habana, Artemisa y Mayabeque en el filtro Municipio. El campo Municipio sigue editable, pero ahora incluye desplegable `Agregar municipio...`; al seleccionar uno, se agrega automáticamente al campo separado con `;`, evitando errores de escritura y permitiendo filtrar por varios municipios. Se mantuvo el datalist/autocompletado como apoyo adicional. APK: `D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v29-town-autocomplete.apk`.
+
+## Ruta Cliente v29 - cierre automático de mensaje global y handoff - 2026-09-15
+Yoa pidió mantener el cambio dentro de la misma versión v29: el cuadro `Mensaje global` se abre/cierra tocando el nombre, pero ahora también se contrae automáticamente al tocar fuera del cuadro. Se agregó listener `pointerdown` que cierra `.jamazon-message-box[open]` si el toque ocurre fuera. Se recompiló y se sobrescribió la APK v29: `D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v29-town-autocomplete.apk`.
+
+Estado para retomar: Ruta Cliente v29 contiene carga múltiple de Excel, filtro Municipio con selector/desplegable Habana-Artemisa-Mayabeque, búsqueda dentro del municipio por nombre/factura/número, header fixed, Excel persistente, nube activa solo en Ruta Cliente con campos mínimos (`id`, `nombre_completo`, `telefono`, `descripcion`, `latitud`, `longitud`). El lab separado MessPro/JamazonCall quedó con nube desconectada. No cambiar nada ya aceptado dentro de Ruta Cliente sin indicación de Yoa.

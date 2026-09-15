@@ -400,6 +400,7 @@ function initJamazonModule() {
   window.addEventListener('online', flushJamazonPendingCloud);
   window.addEventListener('focus', continueJamazonSmsQueue);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) continueJamazonSmsQueue(); });
+  document.addEventListener('pointerdown', closeJamazonMessageBoxOnOutsideTap);
   flushJamazonPendingCloud();
 }
 
@@ -430,6 +431,12 @@ function handleJamazonTownInput(event) {
     input.value = next;
   }
   scheduleJamazonSearch();
+}
+function closeJamazonMessageBoxOnOutsideTap(event) {
+  const box = document.querySelector('.jamazon-message-box[open]');
+  if (!box) return;
+  if (box.contains(event.target)) return;
+  box.open = false;
 }
 function scheduleJamazonSearch() {
   jamazonSelected = null;
