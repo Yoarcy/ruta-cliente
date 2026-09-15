@@ -573,42 +573,45 @@ function searchJamazonRows(query) {
   const qCompact = qNorm.replace(/\s+/g, '');
   const qDigits = q.replace(/\D/g, '');
   const isNumericQuery = !!qDigits && qDigits.length === q.replace(/\s+/g, '').length;
-  const exact = [];
+  const numeroExact = [];
+  const numeroPrefix = [];
+  const facturaExact = [];
   const factura4 = [];
-  const prefix = [];
   const nameMatches = [];
 
   for (const row of jamazonRows) {
     const numero = String(row.numero || '');
     const factura = String(row.id_excel || '');
     const nombre = String(row.nombre || '');
-    const numeroNorm = normalize(numero);
     const nombreNorm = normalize(nombre);
-    const numeroCompact = numeroNorm.replace(/\s+/g, '');
-    const facturaCompact = normalize(factura).replace(/\s+/g, '');
-    const nombreCompact = nombreNorm.replace(/\s+/g, '');
     const numeroDigits = numero.replace(/\D/g, '');
-    const facturaLast4 = getJamazonFacturaLast4(factura || numero);
-
-    const exactMatch = (!!numeroCompact && numeroCompact === qCompact)
-      || (!!facturaCompact && facturaCompact === qCompact)
-      || (!!nombreNorm && nombreNorm === qNorm);
-    if (exactMatch) { exact.push(row); continue; }
+    const facturaCompact = normalize(factura).replace(/\s+/g, '');
+    const facturaLast4 = getJamazonFacturaLast4(factura);
+    const nombreCompact = nombreNorm.replace(/\s+/g, '');
 
     if (isNumericQuery) {
-      // Números: evitar coincidencias demasiado amplias. "01" no debe traer "11".
-      // Se busca por número inicial y por los últimos 4 dígitos de factura antes de -0/-1.
-      if (qDigits.length <= 4 && facturaLast4 && facturaLast4.startsWith(qDigits)) { factura4.push(row); continue; }
-      if (numeroDigits && numeroDigits.startsWith(qDigits)) { prefix.push(row); continue; }
+      // Regla Jamazon: si hay columna #, los números cortos buscan esa columna.
+      // La factura solo entra por coincidencia exacta o por sus 4 últimos dígitos completos.
+      if (numeroDigits && numeroDigits === qDigits) { numeroExact.push(row); continue; }
+      if (numeroDigits && numeroDigits.startsWith(qDigits)) { numeroPrefix.push(row); continue; }
+      if (facturaCompact && facturaCompact === qCompact) { facturaExact.push(row); continue; }
+      if (qDigits.length === 4 && facturaLast4 === qDigits) { factura4.push(row); continue; }
       continue;
     }
+
+    const numeroCompact = normalize(numero).replace(/\s+/g, '');
+    const exactTextMatch = (!!numeroCompact && numeroCompact === qCompact)
+      || (!!facturaCompact && facturaCompact === qCompact)
+      || (!!nombreNorm && nombreNorm === qNorm);
+    if (exactTextMatch) { numeroExact.push(row); continue; }
 
     if ((!!qNorm && nombreNorm.includes(qNorm))
       || (!!qCompact && (numeroCompact.includes(qCompact) || facturaCompact.includes(qCompact) || nombreCompact.includes(qCompact)))) {
       nameMatches.push(row);
     }
   }
-  return exact.concat(factura4, prefix, nameMatches);
+  if (isNumericQuery && numeroExact.length) return numeroExact.concat(facturaExact);
+  return numeroExact.concat(numeroPrefix, facturaExact, factura4, nameMatches);
 }
 function getJamazonFacturaLast4(value) {
   const text = String(value || '').trim();
