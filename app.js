@@ -372,6 +372,7 @@ async function deleteCloudClient(id) {
 const JAMAZON_STORAGE_KEY = 'messpro.jamazon.rows.v1';
 const JAMAZON_META_KEY = 'messpro.jamazon.meta.v1';
 const JAMAZON_PENDING_KEY = 'messpro.jamazon.pendingCloud.v1';
+const JAMAZON_TOWN_FILTER_KEY = 'messpro.jamazon.townFilter.v1';
 let jamazonRows = loadJamazonRows();
 let jamazonMeta = loadJamazonMeta();
 let jamazonSelected = null;
@@ -384,6 +385,8 @@ initJamazonModule();
 function initJamazonModule() {
   if (!$('jamazonExcel')) return;
   $('jamazonExcel').addEventListener('change', importJamazonExcel);
+  const savedTownFilter = loadJamazonTownFilter();
+  if ($('jamazonTownFilter') && savedTownFilter) $('jamazonTownFilter').value = savedTownFilter;
   $('jamazonSearch').addEventListener('input', scheduleJamazonSearch);
   $('jamazonTownFilter')?.addEventListener('input', handleJamazonTownInput);
   $('jamazonTownFilter')?.addEventListener('change', handleJamazonTownInput);
@@ -409,6 +412,14 @@ const JAMAZON_MUNICIPIOS = [
   'Alquízar', 'Artemisa', 'Bahía Honda', 'Bauta', 'Caimito', 'Candelaria', 'Guanajay', 'Güira de Melena', 'Mariel', 'San Antonio de los Baños', 'San Cristóbal',
   'Batabanó', 'Bejucal', 'Güines', 'Jaruco', 'Madruga', 'Melena del Sur', 'Nueva Paz', 'Quivicán', 'San José de las Lajas', 'San Nicolás', 'Santa Cruz del Norte'
 ];
+function loadJamazonTownFilter() {
+  try { return localStorage.getItem(JAMAZON_TOWN_FILTER_KEY) || ''; }
+  catch { return ''; }
+}
+function persistJamazonTownFilter() {
+  try { localStorage.setItem(JAMAZON_TOWN_FILTER_KEY, $('jamazonTownFilter')?.value || ''); }
+  catch (error) { console.error('No se pudo guardar filtro de municipios:', error); }
+}
 function handleJamazonTownSelect(event) {
   const town = event.target.value;
   if (!town) return;
@@ -417,6 +428,7 @@ function handleJamazonTownSelect(event) {
   if (!current.some((item) => normalize(item) === normalize(town))) current.push(town);
   input.value = current.join('; ') + '; ';
   event.target.value = '';
+  persistJamazonTownFilter();
   scheduleJamazonSearch();
 }
 function handleJamazonTownInput(event) {
