@@ -503,6 +503,8 @@ function parseJamazonRows(rows, sourceName) {
   return out;
 }
 function normalizeJamazonHeader(value) {
+  const raw = String(value ?? '').trim().toLowerCase();
+  if (raw === '#') return 'numero';
   const s = normalize(value).replace(/[\s_\-.:#]/g, '');
   if (['id', 'identificador', 'factura'].includes(s)) return 'id_excel';
   if (['numero', 'no', 'nro', 'orden', 'num', 'numeroorden'].includes(s)) return 'numero';
@@ -674,6 +676,7 @@ function selectJamazonRow(index) {
   if (selectedBox) selectedBox.hidden = false;
   $('jzName').textContent = jamazonSelected.nombre || 'Sin nombre';
   $('jzMeta').textContent = `Número: ${jamazonSelected.numero || '-'} | Factura: ${jamazonSelected.id_excel || '-'}`;
+  if ($('jzTownBadge')) $('jzTownBadge').textContent = jamazonSelected.municipio || 'Sin municipio';
   $('jzAddress').textContent = `Municipio: ${jamazonSelected.municipio || '-'}
 Dirección: ${jamazonSelected.direccion || '-'}`;
   $('jzPhone').textContent = `Teléfono: ${jamazonSelected.telefono || '-'}`;
