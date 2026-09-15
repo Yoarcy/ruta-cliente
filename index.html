@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111827" />
   <title>Ruta Cliente</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=24-jamazon-search-fixed" />
+  <link rel="stylesheet" href="styles.css?v=25-search-sticky-persist" />
 </head>
 <body>
   <div class="app-shell">
@@ -75,8 +75,8 @@
             <span id="jamazonFileName" class="hint">Ningún Excel cargado</span>
           </div>
 
-          <label>Buscar número o nombre
-            <input id="jamazonSearch" placeholder="Ej: número o nombre..." autocomplete="off" />
+          <label>Buscar número, nombre o últimos 4 de factura
+            <input id="jamazonSearch" placeholder="Ej: 1001, nombre o número..." autocomplete="off" />
           </label>
 
           <details class="jamazon-message-box">
@@ -174,6 +174,6 @@
   </dialog>
 
   <script src="vendor/xlsx.full.min.js"></script>
-  <script src="app.js?v=24-jamazon-search-fixed"></script>
+  <script src="app.js?v=25-search-sticky-persist"></script>
 </body>
 </html>

@@ -1483,3 +1483,6 @@ SHA256:
 ```text
 adea56257f2f5f2574fc6c33180585203197c472fe08066840217a936d132666
 ```
+
+## Ruta Cliente/MessPro - búsqueda factura y header fijo v25 - 2026-09-15
+Yoa probó v24: la búsqueda ya funcionaba, pero al escribir `01` todavía podía traer coincidencias demasiado amplias tipo `11`. Se corrigió la regla de búsqueda Jamazon: consultas numéricas ya no hacen `includes` general; ahora buscan por coincidencia exacta, por prefijo del número y por los últimos 4 dígitos de la factura antes de `-0`/`-1`. Si varias facturas comparten esos 4 dígitos/prefijo, se muestran todas para seleccionar. También se corrigió el parseo del Excel para respetar encabezados reales (`Factura`, `Ciudad`, etc.) en vez de forzar primera/segunda columna, evitando que `Bauta` apareciera como factura. El título superior se redujo aproximadamente a la mitad y queda fijo arriba junto con los tres puntos al hacer scroll; la barra de pantalla queda fija debajo. El Excel importado queda guardado en localStorage con metadatos de archivo para reabrir la app sin volver a cargarlo; si el teléfono no permite guardarlo, la app muestra aviso. APK: `D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v25-search-sticky-persist.apk`, SHA256 `76f5128420059203522ea42a80daed83fe3a1230f76419eaa7a811157c1883bd`.

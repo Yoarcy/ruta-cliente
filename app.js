@@ -370,8 +370,10 @@ async function deleteCloudClient(id) {
 
 // --- Jamazon Call web module inside Ruta Cliente / MessPro ---
 const JAMAZON_STORAGE_KEY = 'messpro.jamazon.rows.v1';
+const JAMAZON_META_KEY = 'messpro.jamazon.meta.v1';
 const JAMAZON_PENDING_KEY = 'messpro.jamazon.pendingCloud.v1';
 let jamazonRows = loadJamazonRows();
+let jamazonMeta = loadJamazonMeta();
 let jamazonSelected = null;
 let jamazonGps = null;
 let jamazonPendingCloud = loadJamazonPendingCloud();
@@ -397,6 +399,7 @@ function initJamazonModule() {
   $('jzGpsBtn')?.addEventListener('click', captureJamazonGps);
   $('jzCloudBtn')?.addEventListener('click', saveJamazonToCloud);
   $('jzSendMessageBtn')?.addEventListener('click', prepareJamazonMessage);
+  renderJamazonFileState();
   renderJamazonSummary();
   renderJamazonMatches();
   window.addEventListener('online', flushJamazonPendingCloud);
@@ -408,15 +411,38 @@ function loadJamazonRows() {
   try { return JSON.parse(localStorage.getItem(JAMAZON_STORAGE_KEY)) || []; }
   catch { return []; }
 }
+function loadJamazonMeta() {
+  try { return JSON.parse(localStorage.getItem(JAMAZON_META_KEY)) || {}; }
+  catch { return {}; }
+}
 function loadJamazonPendingCloud() {
   try { return JSON.parse(localStorage.getItem(JAMAZON_PENDING_KEY)) || []; }
   catch { return []; }
+}
+function renderJamazonFileState() {
+  const label = $('jamazonFileName');
+  if (!label) return;
+  if (jamazonRows.length) {
+    const name = jamazonMeta?.fileName || jamazonRows[0]?.fuente || 'Excel guardado';
+    label.textContent = `${name} · ${jamazonRows.length} órdenes cargadas`;
+  } else {
+    label.textContent = 'Ningún Excel cargado';
+  }
+}
+function persistJamazonMeta() {
+  localStorage.setItem(JAMAZON_META_KEY, JSON.stringify(jamazonMeta || {}));
 }
 function persistJamazonPendingCloud() {
   localStorage.setItem(JAMAZON_PENDING_KEY, JSON.stringify(jamazonPendingCloud));
 }
 function persistJamazonRows() {
-  localStorage.setItem(JAMAZON_STORAGE_KEY, JSON.stringify(jamazonRows));
+  try {
+    localStorage.setItem(JAMAZON_STORAGE_KEY, JSON.stringify(jamazonRows));
+    persistJamazonMeta();
+  } catch (error) {
+    console.error('No se pudo guardar el Excel localmente:', error);
+    showMessage('Excel cargado solo temporalmente', 'El teléfono no dejó guardar este Excel para reabrirlo después. Si pasa de nuevo, avísame para dividir/optimizar la base.');
+  }
 }
 async function importJamazonExcel(event) {
   const file = event.target.files?.[0];
@@ -428,11 +454,13 @@ async function importJamazonExcel(event) {
     const sheet = workbook.Sheets[workbook.SheetNames[0]];
     const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
     jamazonRows = parseJamazonRows(rows, file.name);
+    jamazonMeta = { fileName: file.name, importedAt: new Date().toISOString(), rows: jamazonRows.length };
     persistJamazonRows();
     jamazonSelected = null;
     jamazonGps = null;
     if ($('jamazonSelected')) $('jamazonSelected').hidden = true;
     if ($('jamazonMatches')) $('jamazonMatches').hidden = false;
+    renderJamazonFileState();
     renderJamazonSummary();
     renderJamazonMatches();
     showMessage('Excel importado', `Se cargaron ${jamazonRows.length} clientes/órdenes desde ${file.name}.`);
@@ -449,9 +477,6 @@ function parseJamazonRows(rows, sourceName) {
     if (normalized.includes('numero') || normalized.includes('telefono') || normalized.includes('nombre') || normalized.includes('id_excel')) {
       headerIndex = i;
       headers = normalized;
-      // Regla fija de Yoa/Jamazon: primera columna = número, segunda columna = factura.
-      headers[0] = 'numero';
-      if (headers.length > 1) headers[1] = 'id_excel';
       break;
     }
   }
@@ -544,23 +569,51 @@ function searchJamazonRows(query) {
   const q = String(query || '').trim();
   const qNorm = normalize(q);
   const qCompact = qNorm.replace(/\s+/g, '');
+  const qDigits = q.replace(/\D/g, '');
+  const isNumericQuery = !!qDigits && qDigits.length === q.replace(/\s+/g, '').length;
   const exact = [];
-  const partial = [];
+  const factura4 = [];
+  const prefix = [];
+  const nameMatches = [];
+
   for (const row of jamazonRows) {
-    // Buscar solo por número/primera columna y nombre, como pidió Yoa.
     const numero = String(row.numero || '');
+    const factura = String(row.id_excel || '');
     const nombre = String(row.nombre || '');
     const numeroNorm = normalize(numero);
     const nombreNorm = normalize(nombre);
     const numeroCompact = numeroNorm.replace(/\s+/g, '');
+    const facturaCompact = normalize(factura).replace(/\s+/g, '');
     const nombreCompact = nombreNorm.replace(/\s+/g, '');
-    const isExact = (!!numero && numero.toLowerCase() === q.toLowerCase()) || (!!nombreNorm && nombreNorm === qNorm);
-    const isPartial = (!!qNorm && (numeroNorm.includes(qNorm) || nombreNorm.includes(qNorm)))
-      || (!!qCompact && (numeroCompact.includes(qCompact) || nombreCompact.includes(qCompact)));
-    if (isExact) exact.push(row);
-    else if (isPartial) partial.push(row);
+    const numeroDigits = numero.replace(/\D/g, '');
+    const facturaLast4 = getJamazonFacturaLast4(factura || numero);
+
+    const exactMatch = (!!numeroCompact && numeroCompact === qCompact)
+      || (!!facturaCompact && facturaCompact === qCompact)
+      || (!!nombreNorm && nombreNorm === qNorm);
+    if (exactMatch) { exact.push(row); continue; }
+
+    if (isNumericQuery) {
+      // Números: evitar coincidencias demasiado amplias. "01" no debe traer "11".
+      // Se busca por número inicial y por los últimos 4 dígitos de factura antes de -0/-1.
+      if (qDigits.length <= 4 && facturaLast4 && facturaLast4.startsWith(qDigits)) { factura4.push(row); continue; }
+      if (numeroDigits && numeroDigits.startsWith(qDigits)) { prefix.push(row); continue; }
+      continue;
+    }
+
+    if ((!!qNorm && nombreNorm.includes(qNorm))
+      || (!!qCompact && (numeroCompact.includes(qCompact) || facturaCompact.includes(qCompact) || nombreCompact.includes(qCompact)))) {
+      nameMatches.push(row);
+    }
   }
-  return exact.concat(partial);
+  return exact.concat(factura4, prefix, nameMatches);
+}
+function getJamazonFacturaLast4(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  const beforeSuffix = text.replace(/[-\s]*[01]\s*$/i, '');
+  const digits = beforeSuffix.replace(/\D/g, '');
+  return digits.slice(-4);
 }
 function renderJamazonCard(row, selected) {
   const index = jamazonRows.indexOf(row);

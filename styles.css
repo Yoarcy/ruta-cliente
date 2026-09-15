@@ -47,18 +47,22 @@ body::before {
   width: min(430px, 100%);
   min-height: 100vh;
   margin: 0 auto;
-  padding: 18px 14px 32px;
+  padding: 10px 14px 32px;
   position: relative;
 }
 .hero {
-  position: relative;
-  min-height: 206px;
-  padding: 28px 22px;
-  border-radius: 28px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: 102px;
+  padding: 16px 18px 12px;
+  border-radius: 0 0 24px 24px;
   overflow: hidden;
-  border: 1px solid rgba(120, 148, 255, .045);
-  background: transparent;
-  box-shadow: none;
+  border: 1px solid rgba(120, 148, 255, .08);
+  border-top: 0;
+  background: linear-gradient(180deg, rgba(5, 9, 20, .96), rgba(7, 13, 31, .82));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .20);
+  backdrop-filter: blur(18px);
 }
 .hero::after {
   content: "";
@@ -87,7 +91,7 @@ body::before {
 .top-menu-btn {
   position: absolute;
   z-index: 4;
-  right: 14px;
+  right: 12px;
   top: 12px;
   width: 30px;
   height: 34px;
@@ -108,10 +112,10 @@ body::before {
   box-shadow: 0 0 8px rgba(80, 210, 255, .55);
 }
 
-.brand-row { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; margin-top: 30px; }
+.brand-row { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; margin-top: 2px; padding-right: 36px; }
 .brand-pin {
-  width: 46px;
-  height: 46px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   border-radius: 18px;
@@ -119,17 +123,18 @@ body::before {
   background: radial-gradient(circle at 34% 24%, rgba(255,255,255,.42), transparent 28%), linear-gradient(145deg, #9b5cff, #4d6bff 54%, #25d6ff);
   box-shadow: 0 0 24px rgba(137,92,255,.75), inset 0 1px 0 rgba(255,255,255,.30), inset 0 -14px 25px rgba(0,0,0,.18);
 }
-.brand-pin svg { width: 28px; height: 28px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.28)); }
+.brand-pin svg { width: 21px; height: 21px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.28)); }
 h1 {
   margin: 0;
-  font-size: 2.05rem;
-  line-height: .95;
+  font-size: 1.28rem;
+  line-height: 1;
   letter-spacing: -.055em;
   font-weight: 900;
   text-shadow: 0 0 18px rgba(70, 155, 255, .28), 0 8px 22px rgba(0,0,0,.35);
 }
-.subtitle { margin: 7px 0 0; color: #c9d2e9; font-size: .78rem; font-weight: 500; }
+.subtitle { margin: 4px 0 0; color: #c9d2e9; font-size: .66rem; font-weight: 500; }
 .mini-card {
+  display: none;
   position: absolute;
   z-index: 2;
   right: 20px;
@@ -152,11 +157,17 @@ h1 {
 .stats-grid { display: none; }
 .section-title { margin: 24px 6px 14px; font-size: 1.04rem; font-weight: 800; letter-spacing: -.03em; }
 .screen-bar {
+  position: sticky;
+  top: 102px;
+  z-index: 35;
   display: grid;
   grid-template-columns: 34px 1fr 34px;
   align-items: center;
   gap: 8px;
-  margin: 12px 0 8px;
+  margin: 8px 0 8px;
+  padding: 6px 0;
+  background: linear-gradient(180deg, rgba(5, 9, 20, .92), rgba(5, 9, 20, .72));
+  backdrop-filter: blur(14px);
 }
 .icon-back {
   width: 30px;
@@ -293,7 +304,7 @@ dialog::backdrop { background: rgba(2, 6, 23, .72); backdrop-filter: blur(8px); 
 .dialog-card { width: min(380px, 92vw); padding: 20px; border-radius: 24px; background: rgba(21, 29, 55, .96); border: 1px solid var(--line); }
 @media (min-width: 760px) {
   body { display: grid; place-items: start center; }
-  .app-shell { padding-top: 26px; }
+  .app-shell { padding-top: 8px; }
 }
 
 .primary-btn, .neon-btn, .ghost.menu-row, .result-actions .ghost, .result-actions .danger-btn {
