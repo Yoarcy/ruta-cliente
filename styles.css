@@ -95,7 +95,7 @@ body::before {
   position: absolute;
   z-index: 4;
   right: 12px;
-  top: 12px;
+  top: calc(20px + env(safe-area-inset-top, 0px));
   width: 30px;
   height: 34px;
   display: grid;
@@ -587,4 +587,22 @@ button:disabled {
   padding: 10px 12px;
   min-height: 42px;
   color: #eaf4ff;
+}
+
+.sms-counter {
+  display: inline-flex;
+  width: fit-content;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #9eeeff;
+  background: rgba(39, 216, 255, .10);
+  border: 1px solid rgba(39, 216, 255, .22);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+.sms-counter.warning {
+  color: #ffd37a;
+  background: rgba(251, 191, 36, .12);
+  border-color: rgba(251, 191, 36, .28);
 }

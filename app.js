@@ -397,6 +397,8 @@ function initJamazonModule() {
   $('jzGpsBtn')?.addEventListener('click', captureJamazonGps);
   $('jzCloudBtn')?.addEventListener('click', saveJamazonToCloud);
   $('jzSendMessageBtn')?.addEventListener('click', prepareJamazonMessage);
+  $('jzMessageText')?.addEventListener('input', updateJamazonSmsCounter);
+  updateJamazonSmsCounter();
   renderJamazonFileState();
   renderJamazonSummary();
   renderJamazonMatches();
@@ -778,6 +780,20 @@ function smsJamazonClient() {
   const body = $('jzMessageText')?.value || '';
   window.location.href = `sms:${encodeURIComponent(jamazonSelected.telefono)}${body ? `?body=${encodeURIComponent(body)}` : ''}`;
 }
+function updateJamazonSmsCounter() {
+  const counter = $('jzSmsCounter');
+  const text = $('jzMessageText')?.value || '';
+  if (!counter) return;
+  const gsm7 = /^[\n\r\t @£$¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!"#¤%&'()*+,\-.\/0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà^{}\\\[~\]|€]*$/.test(text);
+  const length = Array.from(text).length;
+  const singleLimit = gsm7 ? 160 : 70;
+  const multiLimit = gsm7 ? 153 : 67;
+  const segments = length === 0 ? 0 : (length <= singleLimit ? 1 : Math.ceil(length / multiLimit));
+  const currentLimit = segments <= 1 ? singleLimit : multiLimit * segments;
+  counter.textContent = `${segments} ${segments === 1 ? 'mensaje' : 'mensajes'} · ${length}/${currentLimit} caracteres`;
+  counter.classList.toggle('warning', segments > 1);
+}
+
 function prepareJamazonMessage() {
   const text = $('jzMessageText')?.value.trim() || '';
   if (!text) return showMessage('Mensaje vacío', 'Escribe el mensaje que quieres enviar.');
