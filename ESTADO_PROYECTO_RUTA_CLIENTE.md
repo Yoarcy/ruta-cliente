@@ -1514,3 +1514,6 @@ Yoa pidió un número encima del texto del mensaje global indicando cuántos men
 
 ## Ruta Cliente v30 - icono nuevo - 2026-09-15 noche
 Yoa pidió un icono más acorde a Ruta Cliente, sencillo como el anterior, con colores de la app y forma alineada al objetivo. Se creó icono nuevo vectorial/PNG con fondo oscuro premium, ruta curva azul-violeta-rosa, punto de salida/cliente y pin central. Se actualizaron `icons/icon.svg`, `icons/icon-192.png`, `icons/icon-512.png` y los recursos Android `mipmap-*` del launcher. Desde este cambio se retomó el consecutivo de versiones: v30. Se actualizó cache busting a `v30-icon-refresh` y se generó APK: `D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v30-new-icon.apk`.
+
+## Ruta Cliente v31 - icono propuesta 4 elegida - 2026-09-15 noche
+Yoa revisó las 5 propuestas de icono y eligió la número 4. Se aplicó como icono final: lupa/ruta con pin pequeño, sin la raya inferior que no gustaba, manteniendo colores azul/violeta/rosa y fondo oscuro. Se actualizaron `icons/icon.svg`, `icons/icon-192.png`, `icons/icon-512.png` y todos los launcher PNG Android. Cache busting actualizado a `v31-icon-proposal-4`. APK: `D:\SOFTWARES_DREX_YOA\ruta-cliente-pwa\dist-apk\ruta-cliente-release-v31-icon-4.apk`.
