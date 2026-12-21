@@ -24,4 +24,9 @@ replaceIfExists(path.join(root, 'android/capacitor-cordova-android-plugins/build
   ["repositories {\n    google()\n    mavenCentral()", `repositories {\n${mirrorLineNoIndent}\n    google()\n    mavenCentral()`],
 ]);
 
+replaceIfExists(path.join(root, 'node_modules/@capacitor/barcode-scanner/android/build.gradle'), [
+  ["    repositories {\n        google()\n        mavenCentral()", `    repositories {\n${mirrorLine}\n        google()\n        mavenCentral()`],
+  ["repositories {\n    google()\n    mavenCentral()", `repositories {\n${mirrorLineNoIndent}\n    google()\n    mavenCentral()`],
+]);
+
 console.log('Android build patches applied.');

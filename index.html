@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111827" />
   <title>Ruta Cliente</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=34-phone-cloud-mirror" />
+  <link rel="stylesheet" href="styles.css?v=47-sin-clientes-repetidos" />
 </head>
 <body>
   <div class="app-shell">
@@ -48,13 +48,6 @@
 
         <h2 id="homeTitle" class="section-title">¿Qué vas a hacer?</h2>
         <div class="action-grid">
-          <button class="big-action secondary" data-go="search">
-            <span class="action-icon">
-              <svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="5.8" stroke="currentColor" stroke-width="2"/><path d="m15.4 15.4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            </span>
-            <strong>Buscar cliente</strong>
-            <small>Buscar por nombre o teléfono y abrir ubicación</small>
-          </button>
           <button class="big-action jamazon-action" data-go="jamazon">
             <span class="action-icon">
               <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h10l4 4v12H5V4Z" stroke="currentColor" stroke-width="1.8"/><path d="M15 4v5h5M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -62,18 +55,66 @@
             <strong>Jamazon Call</strong>
             <small>Excel, llamadas, mensajes, peso y nube</small>
           </button>
+          <button class="big-action secondary" data-go="search">
+            <span class="action-icon">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="5.8" stroke="currentColor" stroke-width="2"/><path d="m15.4 15.4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <strong>Buscar cliente</strong>
+            <small>Buscar por nombre o teléfono y abrir ubicación</small>
+          </button>
+          <button class="big-action report-action" data-go="report">
+            <span class="action-icon">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm11 1h2v2h-2v-2Zm3-1h2v3h-2v-3Zm-4 4h3v2h-3v-2Zm5 1h1v1h-1v-1Z" stroke="currentColor" stroke-width="1.5"/></svg>
+            </span>
+            <strong>Reporte</strong>
+            <small>Escanear órdenes y preparar el informe para WhatsApp</small>
+          </button>
+        </div>
+      </section>
+
+      <section id="tables" class="screen" aria-labelledby="tablesTitle">
+        <div class="screen-bar"><button class="icon-back" data-go="jamazon" aria-label="Volver a Jamazon Call">‹</button><h2 id="tablesTitle" class="section-title compact-title">Tablas de trabajo</h2></div>
+
+        <div class="glass-card table-loader-panel">
+          <h3>Carpeta de WhatsApp</h3>
+          <p id="excelFolderStatus" class="hint">Elige una sola vez la carpeta WhatsApp Documents. Ruta Cliente la recordará.</p>
+          <div class="table-folder-actions">
+            <button id="chooseExcelFolderBtn" class="primary-btn" type="button">Elegir carpeta</button>
+          </div>
+          <div id="excelFolderTools" hidden>
+            <div class="excel-select-bar">
+              <label><input id="selectAllExcelFiles" type="checkbox" /> Seleccionar todos</label>
+              <span id="selectedExcelCount" class="hint">0 seleccionados</span>
+            </div>
+            <div id="excelFolderList" class="excel-file-list"></div>
+            <button id="loadSelectedExcelsBtn" class="primary-btn load-selected-excels" type="button" disabled>Cargar tablas seleccionadas</button>
+          </div>
+
+          <div class="manual-excel-picker">
+            <input id="jamazonExcel" class="file-input" type="file" accept=".xlsx,.xls,.csv" multiple />
+            <label for="jamazonExcel" class="ghost file-label">Seleccionar uno o varios archivos</label>
+          </div>
+        </div>
+
+        <div class="glass-card loaded-tables-panel">
+          <h3>Tablas cargadas</h3>
+          <span id="jamazonFileName" class="hint">Ningún Excel cargado</span>
+          <div id="jamazonDatasetList" class="dataset-list"></div>
         </div>
       </section>
 
       <section id="jamazon" class="screen" aria-labelledby="jamazonTitle">
         <div class="screen-bar"><button class="icon-back" data-go="home" aria-label="Volver al inicio">‹</button><h2 id="jamazonTitle" class="section-title compact-title">Jamazon Call</h2></div>
 
+        <button class="big-action tables-access" data-go="tables" type="button">
+          <span class="action-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5h6l1.6 2h9.4v9.7a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8V6.5Z" stroke="currentColor" stroke-width="1.7"/><path d="M7 12h10M7 15.5h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <strong>Tablas de trabajo</strong>
+          <small>Cargar, cambiar o quitar archivos Excel</small>
+        </button>
+
         <div class="glass-card jamazon-panel">
-          <div class="jamazon-import-row">
-            <input id="jamazonExcel" class="file-input" type="file" accept=".xlsx,.xls,.csv" multiple />
-            <label for="jamazonExcel" class="primary-btn file-label">Importar Excel</label>
-            <span id="jamazonFileName" class="hint">Ningún Excel cargado</span>
-          </div>
 
           <div class="jamazon-filter-grid">
             <label>Municipio
@@ -123,6 +164,7 @@
               <input id="jamazonSearch" placeholder="Nombre o factura..." autocomplete="off" />
             </label>
           </div>
+          <button id="clearJamazonTownsBtn" class="ghost clear-towns-btn" type="button">Limpiar municipios</button>
           <datalist id="municipiosList">
             <option value="Arroyo Naranjo"></option>
             <option value="Boyeros"></option>
@@ -196,7 +238,7 @@
 
           <div class="jamazon-icon-actions">
             <button id="jzGpsBtn" class="icon-action-btn mapsme-action" type="button" aria-label="Capturar ubicación" title="Capturar ubicación">
-              <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="url(#jzMapBg)"/><path d="M16 25s7-6.15 7-12.1A7 7 0 0 0 9 12.9C9 18.85 16 25 16 25Z" fill="white" fill-opacity=".96"/><circle cx="16" cy="12.8" r="2.65" fill="#1c8cff"/><defs><linearGradient id="jzMapBg" x1="5" y1="4" x2="28" y2="29"><stop stop-color="#27E0FF"/><stop offset=".52" stop-color="#168BFF"/><stop offset="1" stop-color="#2457E8"/></linearGradient></defs></svg>
+              <svg class="folder-gps-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 10.2A3.2 3.2 0 0 1 7.2 7h6l2.6 2.8h9A3.2 3.2 0 0 1 28 13v11.8a3.2 3.2 0 0 1-3.2 3.2H7.2A3.2 3.2 0 0 1 4 24.8V10.2Z" fill="url(#jzFolderBg)"/><path d="M4.5 13.2h23" stroke="white" stroke-opacity=".48" stroke-width="1.3"/><path d="M17 22.5s5.4-4.65 5.4-9.05a5.4 5.4 0 1 0-10.8 0c0 4.4 5.4 9.05 5.4 9.05Z" fill="white"/><circle cx="17" cy="13.3" r="2" fill="#1c8cff"/><path d="M12.8 21.2h8.4" stroke="#92f2ff" stroke-width="1.3" stroke-linecap="round"/><defs><linearGradient id="jzFolderBg" x1="5" y1="7" x2="27" y2="28"><stop stop-color="#8B5CF6"/><stop offset=".5" stop-color="#2877FF"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs></svg>
             </button>
             <button id="jzCloudBtn" class="icon-action-btn cloud-action" type="button" aria-label="Guardar en nube" title="Guardar en nube" disabled>
               <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M11.5 24h12.2a5.3 5.3 0 0 0 .5-10.58A8.2 8.2 0 0 0 8.3 11.5 6.4 6.4 0 0 0 11.5 24Z" fill="url(#jzCloudBg)"/><path d="M16 12v8m0 0 3-3m-3 3-3-3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="jzCloudBg" x1="7" y1="8" x2="27" y2="25"><stop stop-color="#22D3EE"/><stop offset=".55" stop-color="#8B5CF6"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs></svg>
@@ -229,7 +271,40 @@
           <input id="searchInput" placeholder="Escribe nombre o teléfono..." autocomplete="off" inputmode="search" />
         </div>
         <button class="ghost" data-go="capture" type="button">Agregar cliente sin conexión</button>
+        <button id="ownerAccessBtn" class="ghost owner-access-btn" type="button">🔒 Acceso del propietario</button>
+        <p id="ownerAccessStatus" class="hint">Solo el propietario puede modificar o borrar.</p>
         <div id="results" class="results"></div>
+      </section>
+
+      <section id="report" class="screen" aria-labelledby="reportTitle">
+        <div class="screen-bar"><button class="icon-back" data-go="home" aria-label="Volver al inicio">‹</button><h2 id="reportTitle" class="section-title compact-title">Reporte de entregas</h2></div>
+        <div class="glass-card report-panel">
+          <video id="qrVideo" class="qr-video" playsinline muted hidden></video>
+          <p id="qrStatus" class="hint">Escanea el QR de cada orden o escribe el código manualmente.</p>
+          <div class="report-counter"><strong id="reportCount">0</strong><span>pedidos registrados</span></div>
+          <div class="report-actions">
+            <button id="startQrBtn" class="primary-btn" type="button">Iniciar escaneo continuo</button>
+            <button id="stopQrBtn" class="ghost" type="button" hidden>Detener cámara</button>
+          </div>
+          <label>Código de la orden
+            <div class="manual-code-row"><input id="reportCode" placeholder="TAB121226032-0" autocomplete="off" autocapitalize="characters" /><button id="addReportCodeBtn" class="ghost" type="button">Agregar</button></div>
+          </label>
+          <details id="reportDataDetails" class="report-data-details">
+            <summary id="reportDataSummary">Ver datos</summary>
+            <div class="report-table-wrap">
+              <table class="report-table">
+                <thead><tr><th>#</th><th>Factura</th><th>Ciudad</th><th>Nombre del destinatario</th><th>Dirección</th><th>Teléfono</th><th>Peso</th><th>Acciones</th></tr></thead>
+                <tbody id="reportOrders"></tbody>
+              </table>
+            </div>
+          </details>
+          <label>Encabezado del informe<textarea id="reportDriver" rows="7" placeholder="Nombre:&#10;Fecha:&#10;Chapa:&#10;X órdenes recibidas&#10;X órdenes pendientes&#10;X órdenes entregadas" autocomplete="off"></textarea></label>
+          <div class="report-actions single-action">
+            <button id="shareReportBtn" class="primary-btn" type="button">Compartir por WhatsApp</button>
+          </div>
+          <button id="exportReportBtn" class="ghost" type="button">Crear Excel y cargar en Jamazon</button>
+          <button id="clearReportBtn" class="danger-btn report-clear" type="button">Vaciar reporte</button>
+        </div>
       </section>
     </main>
   </div>
@@ -257,6 +332,20 @@
     </form>
   </dialog>
 
+  <dialog id="ownerLoginDialog">
+    <form id="ownerLoginForm" class="dialog-card">
+      <h3>Acceso del propietario</h3>
+      <p class="hint">Inicia sesión para modificar o borrar clientes. La contraseña no se guarda en la app.</p>
+      <label>Correo<input id="ownerEmail" type="email" autocomplete="username" required /></label>
+      <label>Contraseña<input id="ownerPassword" type="password" autocomplete="current-password" required /></label>
+      <p id="ownerLoginError" class="hint"></p>
+      <div class="dialog-actions">
+        <button id="ownerLoginCancel" class="ghost" type="button">Cancelar</button>
+        <button class="primary-btn" type="submit">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="topMenuDialog" class="sheet-dialog">
     <div class="sheet-card">
       <div class="sheet-head">
@@ -269,7 +358,7 @@
       </div>
       <p id="syncPendingStatus" class="hint">Sin envíos pendientes.</p>
       <button id="syncPendingBtn" class="ghost" type="button">Enviar pendientes ahora</button>
-      <p class="hint">Ruta Cliente v34 · Envía pendientes y mantiene el teléfono sincronizado con Supabase.</p>
+      <p class="hint">Ruta Cliente v47 · Supabase es la base principal; el teléfono conserva solo envíos pendientes.</p>
       <details class="excel-data-menu">
         <summary>Datos del Excel actual</summary>
         <pre id="jamazonSummary">Clientes: 0 | Peso total: 0</pre>
@@ -280,6 +369,6 @@
   </dialog>
 
   <script src="vendor/xlsx.full.min.js"></script>
-  <script src="app.js?v=34-phone-cloud-mirror"></script>
+  <script src="app.js?v=47-sin-clientes-repetidos"></script>
 </body>
 </html>
