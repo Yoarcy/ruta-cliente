@@ -9,6 +9,7 @@ const KEY = 'messpro.jamazon.pendingCloud.v1';
 const TOWN = 'messpro.jamazon.townFilter.v1';
 const DATASETS = 'messpro.jamazon.datasets.v2';
 const REPORT = 'rutaCliente.reportOrders.v1';
+const SMS_QUEUE = 'messpro.jamazon.smsQueue.v1';
 const OWNER = 'rutaCliente.ownerSession.v1';
 const androidMain = fs.readFileSync('android/app/src/main/java/com/drex/rutacliente/MainActivity.java', 'utf8');
 const androidManifest = fs.readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
@@ -298,6 +299,36 @@ test('mensaje global exige tablas personales con campo consecutivo', () => {
   checkbox.checked = true;
   b.run("handleJamazonGlobalMessageToggle({target:$('jzMessageAll')})");
   assert.equal(checkbox.checked, true);
+});
+
+test('cancelar los mensajes globales pendientes elimina la cola y el aviso no reaparece', () => {
+  const store = new Map([[SMS_QUEUE, JSON.stringify({ phones: ['111', '222'], text: 'Hola', index: 1, active: true })]]);
+  const b = boot(store);
+  let prompts = 0;
+  b.c.confirm = () => { prompts += 1; return false; };
+  b.run('continueJamazonSmsQueue()');
+  assert.equal(store.has(SMS_QUEUE), false);
+  assert.equal(b.elements.get('dialogTitle').textContent, 'Envío masivo cancelado');
+  b.run('continueJamazonSmsQueue()');
+  assert.equal(prompts, 1);
+});
+
+test('reporte sustituye todo con la tabla consecutiva elegida y respeta su orden', () => {
+  assert.match(html, /id="reportDatasetSelect"/);
+  assert.match(html, /id="replaceReportDatasetBtn"/);
+  const b = boot();
+  b.run("jamazonDatasets=[{id:'general',name:'General.xlsx',hasConsecutiveField:false,rows:[{id_excel:'TODOS'}]},{id:'personal',name:'Mis entregas.xlsx',hasConsecutiveField:true,rows:[{numero:'2',id_excel:'TAB-2',municipio:'Bauta',nombre:'Luis',estado:'Pendiente'},{numero:'1',id_excel:'TAB-1',municipio:'Playa',nombre:'Ana',estado:'Entregada'}]}];jamazonRows=flattenJamazonDatasets();reportOrders=[{code:'VIEJA',factura:'VIEJA'}];refreshReportDatasetOptions()");
+  b.elements.get('reportDatasetSelect').value = 'personal';
+  b.run('requestReplaceReportFromDataset()');
+  assert.equal(b.elements.get('dialogTitle').textContent, 'Sustituir reporte');
+  assert.equal(b.elements.get('dialogAction').dataset.action, 'replace-report-orders');
+  b.elements.get('dialogAction').listeners.click();
+  const report = JSON.parse(b.store.get(REPORT));
+  assert.equal(report.length, 2);
+  assert.equal(report[0].factura, 'TAB-1');
+  assert.equal(report[1].factura, 'TAB-2');
+  assert.equal(report[1].pending, true);
+  assert.equal(b.run('jamazonDatasets.length'), 2);
 });
 
 test('tabla del reporte permanece contraída y el encabezado alterna su estado', () => {

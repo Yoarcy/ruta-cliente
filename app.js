@@ -7,6 +7,7 @@ const OWNER_SESSION_KEY = 'rutaCliente.ownerSession.v1';
 const REPORT_KEY = 'rutaCliente.reportOrders.v1';
 const REPORT_DRIVER_KEY = 'rutaCliente.reportDriver.v1';
 const REPORT_EXPORT_KEY = 'rutaCliente.reportExport.v1';
+const JAMAZON_SMS_QUEUE_KEY = 'messpro.jamazon.smsQueue.v1';
 const $ = (id) => document.getElementById(id);
 let clients = loadClients();
 let cloudClientCount = 0;
@@ -41,6 +42,7 @@ $('dialogAction')?.addEventListener('click', () => {
   if (action === 'clear-jamazon-towns') clearJamazonTowns();
   if (action === 'create-report-table') exportReportXlsx();
   if (action === 'overwrite-report-table') requestReportTableCleanup(true);
+  if (action === 'replace-report-orders') replaceReportFromSelectedDataset();
 });
 $('topMenuBtn')?.addEventListener('click', () => $('topMenuDialog').showModal());
 $('topMenuClose')?.addEventListener('click', () => $('topMenuDialog').close());
@@ -568,6 +570,8 @@ let cloudSyncPromise = null;
 let cloudRefreshPromise = null;
 let excelFolderFiles = [];
 let lastJamazonTownMismatchNotice = '';
+let jamazonSmsQueuePromptActive = false;
+let lastJamazonSmsQueuePromptAt = 0;
 
 initJamazonModule();
 
@@ -739,6 +743,7 @@ function renderJamazonFileState() {
     label.textContent = 'Ningún Excel cargado';
   }
   renderJamazonDatasetList();
+  refreshReportDatasetOptions();
 }
 function renderJamazonDatasetList() {
   const box = $('jamazonDatasetList');
@@ -1266,7 +1271,7 @@ function prepareJamazonMessage() {
     const phones = [...new Set(jamazonRows.map((row) => row.telefono).filter(Boolean))];
     if (!phones.length) return showMessage('Sin teléfonos', 'No hay teléfonos en el Excel cargado.');
     const first = phones[0];
-    localStorage.setItem('messpro.jamazon.smsQueue.v1', JSON.stringify({ phones, text, index: 1, active: true }));
+    localStorage.setItem(JAMAZON_SMS_QUEUE_KEY, JSON.stringify({ phones, text, index: 1, active: true }));
     showMessage('Mensaje masivo preparado', `Se preparó una cola de ${phones.length} teléfonos. Android abrirá el primero; al volver a la app podrás abrir el siguiente.`);
     window.location.href = `sms:${encodeURIComponent(first)}?body=${encodeURIComponent(text)}`;
     return;
@@ -1274,22 +1279,34 @@ function prepareJamazonMessage() {
   smsJamazonClient();
 }
 function continueJamazonSmsQueue() {
+  const now = Date.now();
+  if (jamazonSmsQueuePromptActive || now - lastJamazonSmsQueuePromptAt < 800) return;
   let queue;
-  try { queue = JSON.parse(localStorage.getItem('messpro.jamazon.smsQueue.v1') || 'null'); }
+  try { queue = JSON.parse(localStorage.getItem(JAMAZON_SMS_QUEUE_KEY) || 'null'); }
   catch { queue = null; }
   if (!queue?.active || !Array.isArray(queue.phones)) return;
+  jamazonSmsQueuePromptActive = true;
+  lastJamazonSmsQueuePromptAt = now;
+  try {
   if (queue.index >= queue.phones.length) {
-    localStorage.removeItem('messpro.jamazon.smsQueue.v1');
+    localStorage.removeItem(JAMAZON_SMS_QUEUE_KEY);
     showMessage('Mensajes completados', 'Ya se abrió la cola completa de mensajes.');
     return;
   }
   const next = queue.phones[queue.index];
   const remaining = queue.phones.length - queue.index;
   const openNext = confirm(`Quedan ${remaining} mensajes por abrir. ¿Abrir el próximo SMS?`);
-  if (!openNext) return;
+  if (!openNext) {
+    localStorage.removeItem(JAMAZON_SMS_QUEUE_KEY);
+    showMessage('Envío masivo cancelado', 'Se cancelaron los mensajes restantes. El aviso no volverá a aparecer.');
+    return;
+  }
   queue.index += 1;
-  localStorage.setItem('messpro.jamazon.smsQueue.v1', JSON.stringify(queue));
+  localStorage.setItem(JAMAZON_SMS_QUEUE_KEY, JSON.stringify(queue));
   window.location.href = `sms:${encodeURIComponent(next)}?body=${encodeURIComponent(queue.text || '')}`;
+  } finally {
+    jamazonSmsQueuePromptActive = false;
+  }
 }
 function captureJamazonGps() {
   if (!navigator.geolocation) return showMessage('GPS no disponible', 'Este equipo no permite capturar ubicación GPS.', { id: 'location-settings', label: 'Abrir ubicación' });
@@ -1436,6 +1453,47 @@ function loadReportOrders() {
 function persistReportOrders() {
   localStorage.setItem(REPORT_KEY, JSON.stringify(reportOrders));
   renderReportOrders();
+}
+function reportDatasetsWithConsecutive() {
+  return jamazonDatasets.filter(jamazonDatasetHasConsecutiveField);
+}
+function refreshReportDatasetOptions() {
+  const select = $('reportDatasetSelect');
+  const button = $('replaceReportDatasetBtn');
+  if (!select || !button) return;
+  const previous = select.value;
+  const datasets = reportDatasetsWithConsecutive();
+  select.innerHTML = datasets.length
+    ? datasets.map((dataset) => `<option value="${escapeHtml(dataset.id)}">${escapeHtml(dataset.name)} · ${(dataset.rows || []).length} órdenes</option>`).join('')
+    : '<option value="">No hay tablas con consecutivos</option>';
+  if (datasets.some((dataset) => dataset.id === previous)) select.value = previous;
+  button.disabled = !datasets.length;
+}
+function requestReplaceReportFromDataset() {
+  const dataset = reportDatasetsWithConsecutive().find((item) => item.id === $('reportDatasetSelect')?.value);
+  if (!dataset) return showMessage('Tabla no disponible', 'Carga primero una tabla que tenga el campo de número consecutivo.');
+  const validRows = (dataset.rows || []).filter((row) => String(row.id_excel || '').trim());
+  if (!validRows.length) return showMessage('Tabla sin órdenes', 'La tabla seleccionada no contiene facturas válidas para el reporte.');
+  showMessage(
+    'Sustituir reporte',
+    `Se eliminarán las ${reportOrders.length} órdenes actuales y se cargarán ${validRows.length} órdenes de ${dataset.name}.`,
+    { id: 'replace-report-orders', label: 'Sí, sustituir', cancelLabel: 'Atrás' }
+  );
+}
+function compareReportConsecutive(a, b) {
+  return String(a.numero || '').localeCompare(String(b.numero || ''), 'es', { numeric: true, sensitivity: 'base' });
+}
+function replaceReportFromSelectedDataset() {
+  const dataset = reportDatasetsWithConsecutive().find((item) => item.id === $('reportDatasetSelect')?.value);
+  if (!dataset) return showMessage('Tabla no disponible', 'La tabla ya no está cargada o no tiene consecutivos.');
+  const rows = [...(dataset.rows || [])].filter((row) => String(row.id_excel || '').trim()).sort(compareReportConsecutive);
+  if (!rows.length) return showMessage('Tabla sin órdenes', 'La tabla seleccionada no contiene facturas válidas para el reporte.');
+  reportOrders = rows.map((row) => reportOrderFromExcel(String(row.id_excel).trim(), row));
+  reportOrders.forEach((item, index) => { item.pending = normalize(rows[index].estado) === 'pendiente'; });
+  localStorage.removeItem(REPORT_EXPORT_KEY);
+  persistReportOrders();
+  if ($('qrStatus')) $('qrStatus').textContent = `${dataset.name} sustituyó el reporte: ${reportOrders.length} órdenes cargadas.`;
+  showMessage('Reporte sustituido', `Se cargaron ${reportOrders.length} órdenes de ${dataset.name} en el orden de sus consecutivos.`);
 }
 function extractReportCode(value) {
   let raw = String(value || '').trim();
@@ -1713,8 +1771,10 @@ $('reportDataDetails')?.addEventListener('toggle', (event) => {
 });
 $('shareReportBtn')?.addEventListener('click', shareReport);
 $('exportReportBtn')?.addEventListener('click', requestReportExport);
+$('replaceReportDatasetBtn')?.addEventListener('click', requestReplaceReportFromDataset);
 window.addEventListener('rutaClienteExcelExportFinished', handleExcelExportFinished);
 $('clearReportBtn')?.addEventListener('click', () => { if (reportOrders.length && confirm('¿Vaciar todas las órdenes del reporte?')) { reportOrders = []; localStorage.removeItem(REPORT_EXPORT_KEY); persistReportOrders(); } });
 $('reportDriver')?.addEventListener('input', (event) => localStorage.setItem(REPORT_DRIVER_KEY, event.target.value));
 if ($('reportDriver')) $('reportDriver').value = localStorage.getItem(REPORT_DRIVER_KEY) || '';
+refreshReportDatasetOptions();
 renderReportOrders();
