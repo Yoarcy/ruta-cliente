@@ -316,6 +316,7 @@ test('cancelar los mensajes globales pendientes elimina la cola y el aviso no re
 test('reporte sustituye todo con la tabla consecutiva elegida y respeta su orden', () => {
   assert.match(html, /id="reportDatasetSelect"/);
   assert.match(html, /id="replaceReportDatasetBtn"/);
+  assert.ok(html.indexOf('id="clearReportBtn"') < html.indexOf('id="reportDatasetSelect"'));
   const b = boot();
   b.run("jamazonDatasets=[{id:'general',name:'General.xlsx',hasConsecutiveField:false,rows:[{id_excel:'TODOS'}]},{id:'personal',name:'Mis entregas.xlsx',hasConsecutiveField:true,rows:[{numero:'2',id_excel:'TAB-2',municipio:'Bauta',nombre:'Luis',estado:'Pendiente'},{numero:'1',id_excel:'TAB-1',municipio:'Playa',nombre:'Ana',estado:'Entregada'}]}];jamazonRows=flattenJamazonDatasets();reportOrders=[{code:'VIEJA',factura:'VIEJA'}];refreshReportDatasetOptions()");
   b.elements.get('reportDatasetSelect').value = 'personal';

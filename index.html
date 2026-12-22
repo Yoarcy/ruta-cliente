@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111827" />
   <title>Ruta Cliente</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=48-cola-y-reporte" />
+  <link rel="stylesheet" href="styles.css?v=49-reporte-al-final" />
 </head>
 <body>
   <div class="app-shell">
@@ -279,13 +279,6 @@
       <section id="report" class="screen" aria-labelledby="reportTitle">
         <div class="screen-bar"><button class="icon-back" data-go="home" aria-label="Volver al inicio">‹</button><h2 id="reportTitle" class="section-title compact-title">Reporte de entregas</h2></div>
         <div class="glass-card report-panel">
-          <div class="report-dataset-loader">
-            <label>Tabla personal con consecutivos
-              <select id="reportDatasetSelect"><option value="">No hay tablas con consecutivos</option></select>
-            </label>
-            <button id="replaceReportDatasetBtn" class="ghost" type="button" disabled>Sustituir reporte con esta tabla</button>
-            <p class="hint">Reemplaza todas las órdenes que estén actualmente en el reporte.</p>
-          </div>
           <video id="qrVideo" class="qr-video" playsinline muted hidden></video>
           <p id="qrStatus" class="hint">Escanea el QR de cada orden o escribe el código manualmente.</p>
           <div class="report-counter"><strong id="reportCount">0</strong><span>pedidos registrados</span></div>
@@ -311,6 +304,13 @@
           </div>
           <button id="exportReportBtn" class="ghost" type="button">Crear Excel y cargar en Jamazon</button>
           <button id="clearReportBtn" class="danger-btn report-clear" type="button">Vaciar reporte</button>
+          <div class="report-dataset-loader">
+            <label>Tabla personal con consecutivos
+              <select id="reportDatasetSelect"><option value="">No hay tablas con consecutivos</option></select>
+            </label>
+            <button id="replaceReportDatasetBtn" class="ghost" type="button" disabled>Sustituir reporte con esta tabla</button>
+            <p class="hint">Reemplaza todas las órdenes que estén actualmente en el reporte.</p>
+          </div>
         </div>
       </section>
     </main>
@@ -365,7 +365,7 @@
       </div>
       <p id="syncPendingStatus" class="hint">Sin envíos pendientes.</p>
       <button id="syncPendingBtn" class="ghost" type="button">Enviar pendientes ahora</button>
-      <p class="hint">Ruta Cliente v48 · Supabase es la base principal; el teléfono conserva solo envíos pendientes.</p>
+      <p class="hint">Ruta Cliente v49 · Supabase es la base principal; el teléfono conserva solo envíos pendientes.</p>
       <details class="excel-data-menu">
         <summary>Datos del Excel actual</summary>
         <pre id="jamazonSummary">Clientes: 0 | Peso total: 0</pre>
@@ -376,6 +376,6 @@
   </dialog>
 
   <script src="vendor/xlsx.full.min.js"></script>
-  <script src="app.js?v=48-cola-y-reporte"></script>
+  <script src="app.js?v=49-reporte-al-final"></script>
 </body>
 </html>
